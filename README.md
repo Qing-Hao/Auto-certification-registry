@@ -56,7 +56,7 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 | `llm` | One LLM looks at the page and does everything |
 | `compare` | Reads the file both ways, and shows the differences and times side by side |
 
-**The certification list** can be grouped by certification or by person. It starts with what expires in the next 90 days.
+**The certification list** starts with two answers: which certificates need renewing (expired, or expiring in the next 90 days), and which are still missing because they were only read from a resume. Below that is everything the team has, by certification or by person. Press an entry to see its details.
 
 **Editing saved entries:** open a certification in the list.
 
@@ -65,7 +65,7 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 
 **Same or different?** Two certificates count as the same certification when both the name and the provider match. Capitals, spaces and punctuation are ignored. So "Neo4j" and "Neo4j GraphAcademy" are two different ones, until someone joins them by giving both the same provider name. Before saving, the page warns when a certification is already listed under another provider. If one person has the same certification twice, only the certificate that expires last is kept.
 
-**Cost and performance** are at http://localhost:8000/cost. The page is not linked from anywhere, but it is only hidden, not protected: anyone who can open the app and knows the address can see it. For every file it shows the person, the time of each step, the tokens, the estimated cost, and which details had to be corrected before saving. The records are in `data/usage.db`. File names are kept for every upload, but a person's name only after the details are saved.
+**Cost and performance** are at http://localhost:8000/cost. The page is not linked from anywhere, but it is only hidden, not protected: anyone who can open the app and knows the address can see it. It starts with the total cost, how many files needed no correction, the usual time, and how often the LLM was needed. Below that are the details that were corrected most, and the cost per person. Open a person, or **Every file**, to see each file: the time of each step, the tokens, the estimated cost, and which details had to be corrected before saving. The records are in `data/usage.db`. File names are kept for every upload, but a person's name only after the details are saved.
 
 **Adjusting it to your certificates**
 

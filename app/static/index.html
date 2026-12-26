@@ -13,10 +13,12 @@
 <nav aria-label="Pages"><a href="#drop" id="nd">Drop files</a><a href="#certifications" id="nl">Certifications <b id="nb" hidden></b></a></nav></div></header>
 <main id="drop"><div class="w" id="stage"></div></main>
 <main id="list" hidden>
-<section><div class="w top"><h1 tabindex="-1">Expiring soon</h1><div class="cols" aria-hidden="true"><span>Time left</span><span>Person</span><span>Certification</span><span>Expires</span><span>Out of 90 days</span></div><ul class="al" id="soon"></ul><h2 id="eh" hidden>Already expired</h2><ul class="al" id="gone" hidden></ul></div></section>
-<div class="w"><div id="full"><div class="views" id="views" role="group" aria-label="Group by"><button data-v="cert" aria-pressed="true">By certification</button><button data-v="who" aria-pressed="false">By person</button></div>
-<div class="tools"><label class="f">Search by certification or person<input id="q" type="search" autocomplete="off"></label><label class="f">Provider<select id="pv"></select></label></div>
-<div class="tabs" id="tabs" role="group" aria-label="Category"></div><div id="groups" aria-live="polite"></div></div>
+<div class="w"><div id="full"><section class="first" id="first"><div class="say"><h1 tabindex="-1" id="say">Certifications</h1><p id="why"></p></div><div id="due"></div>
+<div class="say"><h2 id="say2"></h2><p>Listed from a resume. Drop in the certificate itself.</p></div><div id="missing"></div></section>
+<div class="strip"><h2>What the team has</h2><span id="sum"></span></div>
+<div class="find"><div class="views" id="views" role="group" aria-label="Group by"><button data-v="cert" aria-pressed="true">By certification</button><button data-v="who" aria-pressed="false">By person</button></div>
+<input id="q" type="search" autocomplete="off" aria-label="Search" placeholder="Search a person, certification or provider"><select id="cat" aria-label="Category"></select></div>
+<div id="groups" aria-live="polite"></div></div>
 <div class="empty" id="empty" hidden><h2>No certifications yet</h2><p>Drop in a certificate or a resume, check what was read, and it will show up here.</p><a class="btn" href="#drop" style="text-decoration:none">Drop files</a></div></div>
 </main>
 <footer><div class="w">Certificates and records are kept on this server. <span id="sent"></span></div></footer>

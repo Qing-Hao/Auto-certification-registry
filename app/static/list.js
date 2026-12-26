@@ -1,8 +1,9 @@
 import { $, api, byAlphabet, data, daysLeft, esc, fmt, label, onLive } from './shared.js';
 
-const SOON = 90, URGENT = 30;
-let cat = 'All', view = 'cert', certs = [];
-const days = n => `${n} ${n === 1 ? 'day' : 'days'}`;
+const SOON = 90, URGENT = 30, FEW = 4;
+let cat = '', view = 'cert', certs = [];
+const all = new Set();  // which of the lists at the top are shown in full
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`, days = n => plural(n, 'day', 'days');
 const due = h => h.expires && daysLeft(h.expires) <= SOON;
 
 export async function loadRegistry() {
@@ -13,46 +14,62 @@ export async function loadRegistry() {
     if (!seen.has(h.key)) seen.set(h.key, { key: h.key, name: h.certification, provider: h.provider, about: known?.about || 'No description yet.', held: [] });
     Object.assign(seen.get(h.key), { category: h.category }).held.push(h);
   }
-  certs = [...seen.values()].sort((a, b) => byAlphabet(a.name, b.name));
+  certs = [...seen.values()].sort((a, b) => byAlphabet(a.name, b.name) || byAlphabet(a.provider, b.provider));
   paint();
 }
 
-const dueRow = h => {
-  const n = daysLeft(h.expires);
-  return `<li><button data-c="${certs.findIndex(c => c.held.includes(h))}" class="${n <= URGENT ? 'u' : ''}"><span class="n">${n < 0 ? 'Expired' : n === 0 ? 'Today' : `${n} <small>${n === 1 ? 'day' : 'days'} left</small>`}</span><b>${esc(h.person)}</b><span>${esc(h.certification)}</span><span class="dt">${fmt(h.expires)}</span>${n < 0 ? `<span class="ag">${days(-n)} ago</span>` : `<span class="m"><i style="width:${Math.max(3, n / SOON * 100)}%"></i></span>`}</button></li>`;
-};
+// What is wrong with the expiry date of an entry, in as few words as possible. Nothing when it is fine.
+function problemWith(h, ago = 'Expired ') {
+  if (!due(h)) return '';
+  const n = daysLeft(h.expires), text = n < 0 ? `${ago}${days(-n)} ago` : n === 0 ? 'Expires today' : `${days(n)} left`;
+  return `<span class="${n <= URGENT ? 'late' : 'soon'}">${text}</span>`;
+}
+// The name, with its provider when another one has a certification of the same name.
+const title = h => esc(h.certification) + (certs.some(c => c.key !== h.key && label(c.name) === label(h.certification)) ? ` <small>${esc(h.provider)}</small>` : '');
+
+// ---------- the answers at the top
+function group(id, name, list) {  // the first few, then a button for the rest
+  if (!list.length) return '';
+  const rows = list.length <= FEW || all.has(id) ? list : list.slice(0, FEW - 1);
+  return `${name ? `<h2>${name} <b>${list.length}</b></h2>` : ''}<ul>${rows.map(h => `<li><button data-h="${h.id}">${id === 'missing' ? '' : problemWith(h, '')}<b>${esc(h.person)}</b><span class="ti">${title(h)}</span>${id === 'missing' ? '' : `<time>${fmt(h.expires)}</time>`}</button></li>`).join('')}${rows.length < list.length || list.length > FEW ? `<li><button class="more" data-all="${id}" aria-expanded="${all.has(id)}">${all.has(id) ? 'Show fewer' : `Show all ${list.length}`}</button></li>` : ''}</ul>`;
+}
 
 function paint() {
-  const list = data.held.filter(due).sort((a, b) => a.expires < b.expires ? -1 : 1), soon = list.filter(h => daysLeft(h.expires) >= 0), gone = list.filter(h => daysLeft(h.expires) < 0);
-  $('soon').innerHTML = soon.map(dueRow).join('') || '<li>Nothing expires in the next 90 days.</li>';
-  $('gone').innerHTML = gone.map(dueRow).join(''); $('eh').hidden = $('gone').hidden = !gone.length;
-  $('nb').textContent = list.length; $('nb').hidden = !list.length; $('nb').setAttribute('aria-label', `${list.length} need recertifying`);
-  $('people').innerHTML = [...new Set(data.held.map(h => h.person))].sort(byAlphabet).map(x => `<option value="${esc(x)}">`).join('');
-  $('certn').innerHTML = [...new Set([...data.known.map(k => k.name), ...certs.map(c => c.name)])].sort(byAlphabet).map(x => `<option value="${esc(x)}">`).join('');
-  const chosen = $('pv').value;
-  $('pv').innerHTML = '<option value="">All providers</option>' + [...new Set(certs.map(c => c.provider))].sort(byAlphabet).map(p => `<option>${esc(p)}</option>`).join('');
-  $('pv').value = chosen; if ($('pv').selectedIndex < 0) $('pv').value = '';
   $('empty').hidden = data.held.length > 0; $('full').hidden = !data.held.length;
+  const list = data.held.filter(due).sort((a, b) => a.expires < b.expires ? -1 : 1), late = list.filter(h => daysLeft(h.expires) < 0).reverse(), soon = list.filter(h => !late.includes(h)), missing = data.held.filter(h => !h.proof);
+  $('say').textContent = list.length ? plural(list.length, 'certificate needs', 'certificates need') + ' renewing' : 'Nothing needs renewing';
+  // With both kinds, each gets its own heading. One kind only needs this sentence.
+  const both = late.length && soon.length;
+  $('why').textContent = both ? '' : late.length ? `${late.length === 1 ? 'It has' : 'They have'} expired.` : `${!soon.length ? 'Nothing expires' : soon.length === 1 ? 'It expires' : 'They expire'} in the next ${SOON} days.`;
+  $('due').innerHTML = group('late', both && 'Expired', late) + group('soon', both && `Expires in the next ${SOON} days`, soon);
+  $('say2').textContent = plural(missing.length, 'certificate is', 'certificates are') + ' missing';
+  $('missing').innerHTML = group('missing', '', missing); $('first').classList.toggle('two', missing.length > 0);
+  $('nb').textContent = `${list.length} to renew`; $('nb').hidden = !list.length;
+  const people = [...new Set(data.held.map(h => h.person))].sort(byAlphabet);
+  $('sum').textContent = `${plural(people.length, 'person', 'people')}, ${plural(certs.length, 'certification', 'certifications')}`;
+  $('people').innerHTML = people.map(x => `<option value="${esc(x)}">`).join('');
+  $('certn').innerHTML = [...new Set([...data.known.map(k => k.name), ...certs.map(c => c.name)])].sort(byAlphabet).map(x => `<option value="${esc(x)}">`).join('');
+  const used = data.categories.filter(c => certs.some(x => x.category === c));
+  if (!used.includes(cat)) cat = '';
+  $('cat').innerHTML = '<option value="">All categories</option>' + used.map(c => `<option value="${esc(c)}" ${c === cat ? 'selected' : ''}>${esc(c)} (${certs.filter(x => x.category === c).length})</option>`).join('');
   filter();
 }
 
-const certRow = c => { const n = c.held.filter(due).length; return `<button class="ct" data-c="${certs.indexOf(c)}"><b>${esc(c.name)}</b><span>${esc(c.provider)}</span><span class="h">${c.held.map(h => esc(h.person) + (h.proof ? '' : ' (no certificate yet)')).join(', ')}</span><span class="c">${c.held.length} ${c.held.length === 1 ? 'person' : 'people'}${n ? `<small>${n} to renew</small>` : ''}</span></button>`; };
-const heldRow = h => { const n = h.expires ? daysLeft(h.expires) : null; return `<button class="ct" data-c="${certs.findIndex(c => c.held.includes(h))}"><b>${esc(h.certification)}</b><span>${esc(h.provider)}</span><span class="h">${h.proof ? 'Certificate on file' : 'No certificate yet'}</span><span class="c">${h.expires ? fmt(h.expires) : 'No expiry'}${n !== null && n <= SOON ? `<small>${n < 0 ? 'Expired' : days(n) + ' left'}</small>` : ''}</span></button>`; };
-const group = (title, count, rows) => `<section class="grp"><div class="strip"><h2>${esc(title)}</h2><span>${count} ${count === 1 ? 'certification' : 'certifications'}</span></div><div>${rows}</div></section>`;
+// ---------- what the team has: one line for each certification, or for each person
+const item = (h, name) => [name, problemWith(h), !h.proof && '<small>No certificate yet</small>'].filter(Boolean).join('\u2002');  // only problems are marked
+const certLine = c => `<li><button data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="pr">${esc(c.provider)}</span><span class="num">${c.held.length}<i> ${c.held.length === 1 ? 'person' : 'people'}</i></span><span class="items">${c.held.map(h => `<span>${item(h, esc(h.person))}</span>`).join('')}</span></button></li>`;
+const personLine = (who, held) => `<li><h3>${esc(who)}</h3><div class="items">${held.map(h => `<button data-h="${h.id}"><span>${item(h, title(h))}</span></button>`).join('')}</div></li>`;
 
 function filter() {
-  const q = $('q').value.trim().toLowerCase(), p = $('pv').value, person = h => !q || h.person.toLowerCase().includes(q);
-  const match = certs.filter(c => (!p || c.provider === p) && (!q || `${c.name} ${c.provider}`.toLowerCase().includes(q) || c.held.some(person)));
-  const shown = match.filter(c => cat === 'All' || c.category === cat);
-  $('tabs').innerHTML = ['All', ...data.categories].map(c => `<button data-t="${esc(c)}" aria-pressed="${c === cat}">${esc(c)} <span>${c === 'All' ? match.length : match.filter(x => x.category === c).length}</span></button>`).join('');
+  const q = $('q').value.trim().toLowerCase(), about = c => `${c.name} ${c.provider}`.toLowerCase().includes(q), person = h => h.person.toLowerCase().includes(q);
+  const shown = certs.filter(c => (!cat || c.category === cat) && (about(c) || c.held.some(person)));
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === view);
-  let html;
-  if (view === 'cert') html = data.categories.map(c => { const l = shown.filter(x => x.category === c); return l.length ? group(c, l.length, l.map(certRow).join('')) : ''; }).join('');
-  else {
-    const held = shown.flatMap(c => c.held.filter(h => person(h) || `${c.name} ${c.provider}`.toLowerCase().includes(q)));
-    html = [...new Set(held.map(h => h.person))].sort(byAlphabet).map(who => { const l = held.filter(h => h.person === who); return group(who, l.length, l.map(heldRow).join('')); }).join('');
-  }
-  $('groups').innerHTML = html || '<p class="none">No certifications match. Try another category, provider or search.</p>';
+  $('groups').className = 'by' + view;
+  if (!shown.length) return void ($('groups').innerHTML = '<p class="none">Nothing matches. Try another word or category.</p>');
+  const held = Map.groupBy(shown.flatMap(c => c.held.filter(h => person(h) || about(c))), h => h.person);
+  const [head, lines] = view === 'cert' ? [['Certification', 'Provider', 'People', 'Who has it'], shown.map(certLine)]
+    : [['Person', 'Certifications'], [...held.keys()].sort(byAlphabet).map(who => personLine(who, held.get(who)))];
+  $('groups').innerHTML = `<div class="cols" aria-hidden="true">${head.map(n => `<span>${n}</span>`).join('')}</div><ul>${lines.join('')}</ul>`;
 }
 
 // ---------- the details of one certification, and editing them
@@ -67,13 +84,13 @@ function entry(h, editing) {
     : `<p class="lks"><button class="lk" data-edit="${h.id}" aria-label="Edit ${esc(h.person)}">Edit</button><button class="lk" data-edit="remove${h.id}" aria-label="Remove ${esc(h.person)}">Remove</button></p>`}</div>`;
 }
 
-let shown = null, note = '';  // the certification in the dialog, by key, and what the last change did
+let shown = null, first = null, note = '';  // the certification in the dialog, by key, the entry that was clicked, and what the last change did
 function open(c, editing = null) {
   shown = c.key;
   const top = editing === 'cert'
     ? `<form class="ed" data-save="cert" novalidate><h2 id="dt">Edit for everyone who has it</h2><div class="grid"><div class="full">${field('ed-name', 'Certification name', c.name, 'text', 'list="certn" autocomplete="off"')}</div>${field('ed-provider', 'Provider', c.provider, 'text', 'autocomplete="off"')}<label class="f">Category<select id="ed-category">${data.categories.map(x => `<option ${x === c.category ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div><p class="note look" id="ed-join" hidden></p>${problem}<div class="acts"><button class="btn" id="ed-save">Save</button><button type="button" class="btn alt" data-x="edit">Cancel</button></div></form>`
     : `<div><h2 id="dt" tabindex="-1">${esc(c.name)}</h2><p>${esc(c.provider)}, ${esc(c.category)}</p><button class="lk" data-edit="cert">Edit name, provider or category</button></div><button class="btn alt" data-x>Close</button>`;
-  $('dlg').innerHTML = `<div class="dh ${editing === 'cert' ? 'one' : ''}">${top}</div><div class="db"><p class="said" role="status" ${note ? '' : 'hidden'}>${esc(note)}</p><h3>What it’s for</h3><p>${esc(c.about)}</p><h3>Who has it</h3>${c.held.map(h => entry(h, editing)).join('')}</div>`;
+  $('dlg').innerHTML = `<div class="dh ${editing === 'cert' ? 'one' : ''}">${top}</div><div class="db"><p class="said" role="status" ${note ? '' : 'hidden'}>${esc(note)}</p><h3>What it’s for</h3><p>${esc(c.about)}</p><h3>Who has it</h3>${[...c.held].sort((a, b) => (b.id === first) - (a.id === first)).map(h => entry(h, editing)).join('')}</div>`;
   note = '';
   if (!$('dlg').open) { $('dlg').showModal(); $('dlg').scrollTop = 0; }
   $('dlg').querySelector('form input, .ask .btn.alt')?.focus();
@@ -112,10 +129,10 @@ async function change(call, next, say) {
 
 export function startList() {
   $('list').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.c) open(certs[b.dataset.c]);
+    const b = e.target.closest('button'), id = b?.dataset.all, h = data.held.find(x => x.id === +b?.dataset.h); if (!b) return;
+    if (h || b.dataset.c) { first = h?.id; open(certs.find(c => c.key === (h?.key ?? b.dataset.c))); }
     if (b.dataset.v) { view = b.dataset.v; filter(); }
-    if (b.dataset.t) { cat = b.dataset.t; filter(); [...$('tabs').children].find(x => x.dataset.t === cat).focus(); }
+    if (id) { all.has(id) ? all.delete(id) : all.add(id); paint(); $('first').querySelector(`[data-all=${id}]`).focus(); }
   });
   $('dlg').addEventListener('click', e => {
     const b = e.target.closest('button'), c = certs.find(x => x.key === shown);
@@ -131,6 +148,6 @@ export function startList() {
     if (e.target.id === 'ed-never') { $('ed-expires').disabled = e.target.checked; if (e.target.checked) $('ed-expires').value = ''; }
     if (['ed-name', 'ed-provider'].includes(e.target.id)) sayJoin();
   });
-  $('q').addEventListener('input', filter); $('pv').addEventListener('change', filter);
+  $('q').addEventListener('input', filter); $('cat').addEventListener('change', () => { cat = $('cat').value; filter(); });
   onLive(m => { if (m.type === 'registry' || m.type === 'hello') loadRegistry(); });
 }
