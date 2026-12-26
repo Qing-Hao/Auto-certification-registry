@@ -3,161 +3,169 @@
 <head>
 <meta charset="utf-8">
 <title>Certification registry mockup</title>
-<meta name="claude:search" content="A clickable mockup of a team certification registry. A person drops in a certificate or resume, watches an animated AI scan pick out the details, corrects them, and adds them to a shared list grouped by topic, with expiry alerts and who holds each certification. Petrol teal, parchment, mustard and brick in flat modern poster shapes. Also known as a cert tracker, credential manager or skills register.">
+<meta name="claude:search" content="A clickable mockup of a team certification registry. A person drops in a certificate or resume, watches an animated scan pick out the details, corrects them, and adds them to a shared list grouped by topic, with expiry alerts and who holds each certification. Styled like an engineering datasheet, with thin rules, exact columns, monospaced figures and one blue. Also known as a cert tracker, credential manager or skills register.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f4ead3,#14211f);--ink:light-dark(#1c2b2a,#f3e8cf);--soft:light-dark(#5a5f50,#b9b597);
---rule:light-dark(#d3c49c,#33473f);--tint:light-dark(#eadcb8,#20322e);--field:light-dark(#fcf6e6,#1b2c29);--edge:light-dark(#857a58,#8b8c70);
---ox:#1d4b4c;--rose:#e3cf9d;--hot:#c8472a;--gold:#e8ad3f;--act:light-dark(#1d4b4c,#e8ad3f);--onact:light-dark(#fbf4e2,#1c2b2a);--warn:light-dark(#a3341a,#f2a07b);--foc:var(--warn)}
+--bg:light-dark(#f7f8f8,#101416);--ink:light-dark(#14181b,#e6eaec);--soft:light-dark(#4c565b,#a3aeb3);--line:light-dark(#14181b,#66737a);
+--rule:light-dark(#c9cfd1,#2f383c);--strip:light-dark(#e6e9ea,#1c2327);--field:light-dark(#fff,#161c1f);--edge:light-dark(#7b868b,#76848b);--out:light-dark(#dde1e2,#090c0d);
+--blue:light-dark(#0b4fd6,#7ea9ff);--onblue:light-dark(#fff,#0b1526);--mesh:light-dark(#0b4fd612,#7ea9ff14);--warn:light-dark(#c02313,#ff8f7d);--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5.4vw,64px);font-weight:700;line-height:1;letter-spacing:-.035em;text-wrap:balance}
-h2{font-size:26px;line-height:1.15;letter-spacing:-.015em}h3{font-size:18px;line-height:1.3}
+body{margin:0;background:var(--out);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.2vw,50px);font-weight:600;line-height:1.06;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em}h3{font-size:17px;font-weight:600;line-height:1.3}
 h1:focus,h2:focus{outline:0}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--foc);outline-offset:2px}
-.w{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(16px,3vw)}
-.ox{background:var(--ox);color:#fbf4e2;--foc:var(--gold)}
-header .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:12px}
-header strong{font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px}
-header strong svg{width:30px;height:30px}
-nav{display:flex;gap:4px}
-nav a{color:#fbf4e2;text-decoration:none;padding:10px 14px;min-height:44px;border-radius:3px}
-nav a:hover{background:#ffffff1a}nav a[aria-current]{background:#fbf4e2;color:var(--ox);font-weight:600}
-nav b{background:var(--gold);color:#1c2b2a;border-radius:9px;padding:1px 7px;font-size:13px;margin-left:4px}
-.btn{min-height:44px;padding:10px 22px;border-radius:99px;border:1px solid var(--act);background:var(--act);color:var(--onact);font-weight:600}
-.btn.alt{background:none;color:var(--act)}.btn:hover{opacity:.88}
-.ox .btn{background:#fbf4e2;color:var(--ox);border-color:#fbf4e2}.ox .btn.alt{background:none;color:#fbf4e2;border-color:#ffffff80}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.w{width:100%;max-width:1320px;margin-inline:auto;background:var(--bg);border-inline:1px solid var(--line)}
+.strip{background:var(--strip);border-bottom:1px solid var(--line);padding:11px 20px;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.strip span{font-family:var(--mono);font-size:14px;color:var(--soft);text-align:right}
+header .w{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:1px solid var(--line)}
+header strong{font-weight:600;font-size:17px;margin-right:auto;display:flex;align-items:center;gap:10px;padding:10px 20px}
+header strong svg{width:24px;height:24px}
+nav{display:flex}
+nav a{color:inherit;text-decoration:none;padding:14px 20px;min-height:52px;border-left:1px solid var(--line)}
+nav a:hover{background:var(--strip)}nav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:500}
+nav a:focus-visible{outline-offset:-4px}
+nav b{font:600 14px var(--mono);margin-left:8px;color:var(--warn)}nav a[aria-current] b{color:inherit}
+.btn{display:inline-block;min-height:44px;padding:10px 20px;border:1px solid var(--blue);background:var(--blue);color:var(--onblue);font-weight:500}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}.btn:hover{opacity:.86}
 
 /* drop */
-#drop{flex:1;position:relative;overflow:hidden}
-#drop::before{content:"";position:absolute;width:760px;height:760px;border-radius:50%;left:-300px;bottom:-430px;background:#245758}
-#drop .w{position:relative;padding-block:clamp(28px,5vw,64px)}
-.idle{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
-.idle p.lead{font-size:18px;margin-top:18px;max-width:38ch;color:#e9ddbd}
-.zone{position:relative;display:grid;place-items:center;align-content:center;text-align:center;gap:14px;aspect-ratio:1.414;padding:10%;background:#fbf4e2;color:#1c2b2a;cursor:pointer;overflow:hidden;box-shadow:0 14px 30px #0a262766;transition:transform .2s}
-.zone::before{content:"";position:absolute;inset:0;border:0 solid var(--gold);transition:border-width .2s;z-index:1}
-.zone .art{position:absolute;inset:0;width:100%;height:100%;transition:none}.zone .art g{transform-origin:283px 200px;transition:transform .7s}
-.zone>*{position:relative}.zone .art{position:absolute}.zone>span{max-width:27ch}
-.zone.over{transform:scale(1.02)}.zone.over::before{border-width:8px}.zone.over .art g{transform:rotate(30deg) scale(1.06)}
-.zone b{font-size:clamp(21px,2.5vw,29px);line-height:1.1;max-width:13ch;letter-spacing:-.02em}
-.zone .btn{pointer-events:none;background:var(--ox);color:#fbf4e2;border-color:var(--ox)}
+#drop{flex:1;display:flex}#stage{display:flex;flex-direction:column}
+.cnt{padding:10px 20px;border-bottom:1px solid var(--rule);font:14px var(--mono)}
+.idle{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.intro{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.intro h1{padding:clamp(24px,3.4vw,44px) 20px 0}.intro .lead{padding:16px 20px 30px;font-size:17px;max-width:46ch;color:var(--soft)}
+.spec{margin:auto 0 0}.spec div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:11px 20px;border-top:1px solid var(--rule)}.spec div:first-child{border-top-color:var(--line)}
+.spec dt{color:var(--soft)}.spec dd{margin:0}
+.dropc{position:relative;display:flex}
+.zone{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:420px;padding:48px 32px;cursor:pointer;
+background:linear-gradient(var(--mesh) 1px,#0000 1px) 0 0/100% 20px,linear-gradient(90deg,var(--mesh) 1px,#0000 1px) 0 0/20px 100%,var(--field)}
+.zone b{font-size:clamp(22px,2.4vw,30px);font-weight:600;line-height:1.15;letter-spacing:-.015em;max-width:16ch}
+.zone>span:not(.btn){color:var(--soft)}.zone .btn{margin-top:8px;pointer-events:none}
+.zone .fr,.fr{position:absolute;inset:20px;pointer-events:none;transition:inset .2s;--s:26px;--t:2px;--l:linear-gradient(var(--blue),var(--blue));
+background:var(--l) 0 0/var(--s) var(--t),var(--l) 0 0/var(--t) var(--s),var(--l) 100% 0/var(--s) var(--t),var(--l) 100% 0/var(--t) var(--s),var(--l) 0 100%/var(--s) var(--t),var(--l) 0 100%/var(--t) var(--s),var(--l) 100% 100%/var(--s) var(--t),var(--l) 100% 100%/var(--t) var(--s);background-repeat:no-repeat}
+.zone:hover .fr{inset:14px}.zone.over .fr{inset:64px;--t:4px;--s:44px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-#file:focus-visible+.zone{outline:3px solid var(--gold);outline-offset:4px}
-.err{background:#fbf4e2;color:#9c3018;padding:12px 16px;border-radius:3px;font-weight:600;margin-top:18px}
-.samples{margin-top:clamp(26px,4vw,44px);padding-top:18px;border-top:1px solid #ffffff38}
-.samples div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.samples button{min-height:44px;background:#ffffff14;border:1px solid #ffffff4d;border-radius:99px;padding:8px 14px;color:#fbf4e2;text-align:left}
-.samples button:hover{background:#ffffff2b}
+#file:focus-visible+.zone{outline:3px solid var(--blue);outline-offset:-4px}
+.err{color:var(--warn);border:1px solid var(--warn);background:var(--field);padding:11px 14px;font-weight:500;margin:0 20px 24px}
+.send .err{margin:0}
+.samples{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.samples>*{padding:14px 20px;min-height:64px;text-align:left;border:0;background:none;border-left:1px solid var(--rule);line-height:1.3}
+.samples>p{border-left:0;font-weight:600;background:var(--strip)}
+.samples button span{display:block;color:var(--soft);font:14px var(--mono);margin-top:3px}
+.samples button:hover{background:var(--strip)}.samples button:focus-visible{outline-offset:-4px}
 /* send */
-.send{display:grid;justify-items:center;gap:22px;text-align:center}
-.chute{width:min(420px,84vw);height:300px;overflow:hidden;position:relative;border-bottom:7px solid #0f3031}
-.sheet{position:absolute;left:50%;top:34px;width:250px;height:190px;margin-left:-125px;background:#fbf4e2;color:#1c2b2a;display:grid;place-items:center;align-content:center;gap:8px;padding:16px;box-shadow:0 12px 26px #0a262766;animation:arrive .5s ease-out both}
-.sheet em{font-style:normal;font-weight:700;font-size:28px;background:var(--rose);padding:4px 16px;border-radius:4px}
-.sheet small{font-size:14px;overflow-wrap:anywhere}
-.sheet.pdf em{background:var(--ox);color:#fbf4e2;animation:pop .4s}
+.send{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:36px 20px;background:linear-gradient(var(--mesh) 1px,#0000 1px) 0 0/100% 20px,linear-gradient(90deg,var(--mesh) 1px,#0000 1px) 0 0/20px 100%,var(--field)}
+.chute{width:min(420px,84vw);height:270px;overflow:hidden;position:relative;border-bottom:2px solid var(--line)}
+.sheet{position:absolute;left:50%;top:26px;width:210px;height:190px;margin-left:-105px;background:var(--field);border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:12px;padding:16px;animation:arrive .5s ease-out both}
+.sheet em{font:600 26px var(--mono);border:1px solid var(--line);padding:4px 14px}
+.sheet small{font:14px var(--mono);overflow-wrap:anywhere}
+.sheet.pdf em{background:var(--blue);border-color:var(--blue);color:var(--onblue);animation:pop .4s}
 .sheet.go{animation:fall 1s cubic-bezier(.6,0,.8,.4) both}
-@keyframes arrive{from{transform:translateY(-240px) rotate(-7deg)}}
-@keyframes pop{0%{transform:rotateX(90deg)}}
-@keyframes fall{25%{transform:translateY(-14px)}100%{transform:translateY(290px)}}
-.bar{width:min(420px,84vw);height:6px;background:#ffffff30;border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .9s}
+@keyframes arrive{from{transform:translateY(-240px)}}
+@keyframes pop{0%{transform:scaleX(0)}}
+@keyframes fall{20%{transform:translateY(-12px)}100%{transform:translateY(270px)}}
+.bar{width:min(420px,84vw);height:12px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .9s}
 /* read */
-.read{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(22px,4vw,52px);align-items:start}
-.read h2{margin-bottom:6px}
-.paper{position:relative;background:#fcf6e6;color:#1c2b2a;box-shadow:0 14px 30px #0a262766;overflow:hidden;container-type:inline-size;animation:rise .6s ease-out}
-@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.read{flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.plate{position:relative;padding:44px;display:grid;align-content:start;justify-items:center;border-right:1px solid var(--line);background:linear-gradient(var(--mesh) 1px,#0000 1px) 0 0/100% 20px,linear-gradient(90deg,var(--mesh) 1px,#0000 1px) 0 0/20px 100%,var(--field)}
+.paper{position:relative;width:100%;background:#fff;color:#14181b;border:1px solid #14181b;overflow:hidden;container-type:inline-size;animation:rise .5s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
 .paper img{display:block;width:100%;max-height:70vh;object-fit:contain}
-.cert,.cv{position:relative}.cert{aspect-ratio:1.414;padding:7cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.1cqw;text-align:center;font:2.3cqw/1.35 "Libre Caslon Text",Georgia,serif}
-.cert::before{content:"";position:absolute;inset:2.4cqw;border:.9cqw double #a8905c}
-.cert .ros{position:absolute;width:62cqw;color:#eadfbe}.cert>*{position:relative}.cert .ros{position:absolute}
-.cert .big{font-size:4.6cqw;line-height:1.15}.cert .nm{font-size:5.4cqw;line-height:1.15}
-.cert .row{display:flex;gap:4cqw;margin-top:2cqw;font-size:1.95cqw}
+.cert,.cv{position:relative}
+.cert{aspect-ratio:1.414;padding:7cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.1cqw;text-align:center;font:2.3cqw/1.35 "IBM Plex Sans",sans-serif}
+.cert::before{content:"";position:absolute;inset:2.4cqw;border:1px solid #7b868b}
+.cert .ros{position:absolute;width:62cqw;color:#e3e7e9}.cert>*{position:relative}.cert .ros{position:absolute}
+.cert .big{font-size:4.2cqw;font-weight:600;line-height:1.15}.cert .nm{font-size:5cqw;font-weight:600;line-height:1.15}
+.cert .row{display:flex;gap:4cqw;margin-top:2cqw;font-size:2.1cqw}.cert small{font-size:2.1cqw}
 .blur [data-f=name]{filter:blur(.28cqw)}
 .cv{padding:7cqw;font-size:2.5cqw;line-height:1.5}
-.cv .nm{font-size:5.6cqw;font-weight:700;line-height:1.1}.cv h4{margin:4cqw 0 1cqw;font-size:2.9cqw;border-bottom:1px solid #c4b280}
-.cv p{color:#5a5f50;font-size:inherit}.cv ul{list-style:none;margin:0;padding:0}.cv li{padding:.9cqw 0}
-.smp{position:absolute!important;right:3.6cqw;bottom:3.4cqw;font:max(1.9cqw,10px) "Schibsted Grotesk",sans-serif;color:#6d6a50}
+.cv .nm{font-size:5.6cqw;font-weight:600;line-height:1.1}.cv h4{margin:4cqw 0 1cqw;font-size:2.9cqw;border-bottom:1px solid #7b868b}
+.cv p{color:#4c565b}.cv ul{list-style:none;margin:0;padding:0}.cv li{padding:.9cqw 0}
+.smp{position:absolute!important;right:3.8cqw;bottom:3.6cqw;font-size:max(1.8cqw,10px);color:#4c565b}
 [data-f]{padding:.15em .3em;margin:-.15em -.3em;transition:background .3s,box-shadow .3s}
-.hit{background:#f6d79a;box-shadow:0 0 0 2px var(--hot)}
-.beam{position:absolute;left:0;right:0;top:0;height:74px;margin-top:-72px;background:linear-gradient(#c8472a00,#c8472a33);border-bottom:3px solid var(--hot);transition:transform .55s ease-in-out;pointer-events:none}
-.found{list-style:none;margin:18px 0 0;padding:0}
-.found li{padding:10px 0;border-top:1px solid #ffffff30;display:grid;gap:1px}
-.found span{font-size:14px;color:#dfd3b4}.found b{font-weight:600;overflow-wrap:anywhere}
-.found li.wait b{opacity:.55;font-weight:400}.found li.no b{color:#f7b394}
-.found li.in b{animation:slide .35s ease-out}@keyframes slide{from{transform:translateX(-18px);opacity:0}}
-.block{background:#fbf4e2;color:#1c2b2a;padding:20px;margin-top:20px;border-radius:3px}
-.block h2{color:#9c3018}.block ul{margin:10px 0;padding-left:20px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.block .btn{background:var(--ox);color:#fbf4e2}
+.hit{background:#0b4fd61c;box-shadow:0 0 0 1px #0b4fd6}
+.beam{position:absolute;left:0;right:0;top:0;height:2px;background:#0b4fd6;transition:transform .55s ease-in-out;pointer-events:none}
+.beam::before,.beam::after{content:"";position:absolute;top:-6px;width:2px;height:14px;background:#0b4fd6}.beam::before{left:0}.beam::after{right:0}
+.found{list-style:none;margin:0;padding:0}
+.found li{padding:12px 20px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px}
+.found span{color:var(--soft)}.found b{font:500 15px/1.55 var(--mono);overflow-wrap:anywhere}
+.found li.wait b{color:var(--soft);font-weight:400}.found li.no b{color:var(--warn)}
+.found li.in b{animation:slide .3s ease-out}@keyframes slide{from{transform:translateX(-14px);opacity:0}}
+.real{padding:12px 20px;border-bottom:1px solid var(--rule);color:var(--warn)}
+.block{border:1px solid var(--warn);background:var(--field);padding:18px 20px;margin:20px}
+.block h2{color:var(--warn)}.block ul{margin:8px 0;padding-left:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#ca{padding:0 20px 20px}
 /* check */
-.panel{background:var(--bg);color:var(--ink);padding:clamp(18px,3vw,34px);border-radius:8px}
-.panel .btn{background:var(--act);color:var(--onact);border-color:var(--act)}.panel .btn.alt{background:none;color:var(--act);border-color:var(--act)}
-.check{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
-.check .paper{box-shadow:0 0 0 1px var(--rule);animation:none}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
-.full{grid-column:1/-1}
-label.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}
-input:not([type=checkbox]):not([type=file]),select{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--edge);border-radius:3px;background:var(--field);font-size:16px;font-weight:400}
-.f small,.e{font-size:14px;font-weight:500;color:var(--soft)}.f small.q,.e{color:var(--warn)}
+.check{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+#cf{flex:1;display:flex;flex-direction:column}#cf .check{flex:1}
+.check .plate{padding:28px 24px}.check .paper{animation:none}.check .plate>p{justify-self:start;margin-top:12px;font:14px var(--mono);color:var(--soft)}
+.fm{padding:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.full{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500;align-content:start}
+input:not([type=checkbox]):not([type=file]),select{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--edge);border-radius:0;background:var(--field);font-size:16px;font-weight:400}
+input[type=date],input[data-k=id]{font-family:var(--mono)}
+.f small,.e{font-size:14px;font-weight:400;color:var(--soft)}.f small.q,.e{color:var(--warn)}
 [aria-invalid=true]{border-color:var(--warn)!important;box-shadow:0 0 0 1px var(--warn)}
-.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.tick input{width:20px;height:20px;accent-color:var(--act);flex:none}
-fieldset{border:0;padding:18px 0 0;margin:20px 0 0;border-top:1px solid var(--rule)}
-.fh{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.lk{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;color:var(--act);font-weight:600}
-.note{background:var(--tint);padding:11px 14px;border-radius:3px;font-size:15px;margin:14px 0}
-.done{max-width:760px;margin-inline:auto}.done ul{list-style:none;padding:0;margin:20px 0 0}.done li{padding:12px 0;border-top:1px solid var(--rule)}.done li span{display:block;color:var(--soft);font-size:15px}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.tick input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+fieldset{border:0;padding:18px 20px 0;margin:20px -20px 0;border-top:1px solid var(--line)}
+.fh{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lk{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;color:var(--blue);font-weight:500}
+.note{padding:12px 20px;border-bottom:1px solid var(--line);color:var(--soft)}
+.done ul{list-style:none;padding:0;margin:0}.done li{padding:13px 20px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px}.done li b{font-weight:500}.done li span{color:var(--soft)}
+.done .acts{padding:0 20px 28px}
 
 /* list */
-#list{flex:1;padding-bottom:40px}
-.top{padding-block:clamp(26px,4vw,48px)}
-.top h1{font-size:clamp(32px,4vw,44px)}
-.al{list-style:none;margin:20px 0 0;padding:0}
-.al button{width:100%;display:grid;grid-template-columns:7.5rem minmax(0,1fr) minmax(0,16rem);gap:4px 22px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #ffffff30;padding:12px 0;color:#fbf4e2;min-height:60px}
-.al button:hover{background:#ffffff12}
-.al .n{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}.al .n small{font-size:14px;font-weight:500}
-.al .u .n{color:#f7a884}.al span{display:block;color:#dfd3b4;font-size:15px}
-.al .m{height:8px;background:#ffffff24;border-radius:4px;overflow:hidden;margin-bottom:5px}.al .m i{display:block;height:100%;background:var(--rose)}.al .u .m i{background:#ee7a50}
-.top h2{margin-top:30px;font-size:20px}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;padding-block:26px 14px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
-.tabs button{min-height:44px;padding:8px 15px;border-radius:99px;border:1px solid var(--edge);background:none}
-.tabs button[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:600}
-.grp{display:grid;grid-template-columns:210px minmax(0,1fr);gap:0 28px;margin-top:22px}
-.grp h2{padding:16px;background:var(--k);color:var(--kt);font-size:24px;overflow:hidden;position:relative;min-height:104px}
-.grp h2::after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-38px;bottom:-52px;background:#ffffff2e}
-.grp>div .ct:first-child{border-top-color:var(--edge)}
-.ct{width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) 9rem;gap:6px 24px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:14px 0}
-.ct:hover{background:var(--tint)}.ct b{font-size:17px;line-height:1.3;display:block}.ct span{color:var(--soft);font-size:15px}
-.ct .c{text-align:right;color:var(--ink);font-weight:600}.ct .c small{display:block;color:var(--warn);font-size:14px;font-weight:600}
-.none{padding:40px 0;color:var(--soft)}
-footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}footer .w{padding-block:16px}
-dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(620px,100vw);max-width:none;background:var(--bg);color:var(--ink);overflow:auto}
-dialog::backdrop{background:#0a2627c0}
-.dh{padding:22px 24px 26px;position:relative;overflow:hidden}.dh::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-50px;top:-112px;background:#c8472a}
-.dh>*{position:relative}.dh p{color:#e9ddbd;margin-top:6px}
-.dh button{display:block;margin:0 0 14px auto}
-.db{padding:24px}.db h3{margin:0 0 6px}.db h3:not(:first-child){margin-top:28px}
-.hd{padding:14px 0;border-top:1px solid var(--rule)}.hd div{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
-.hd dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0;font-size:15px}.hd dt{color:var(--soft);font-size:14px}.hd dd{margin:0;overflow-wrap:anywhere}
-.tag{font-size:14px;font-weight:600;padding:2px 9px;border-radius:4px;background:var(--tint)}.tag.no{border:1px dashed var(--edge);background:none}
+#list{flex:1;display:flex;flex-direction:column}#list>.w:last-child{flex:1;padding-bottom:36px}
+.top h1{padding:28px 20px 20px;font-size:clamp(30px,3.6vw,42px)}
+.al{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}.al>li:not(:has(button)){padding:14px 20px}
+.cols,.al button{display:grid;grid-template-columns:7rem minmax(0,10rem) minmax(0,1fr) 8rem minmax(0,13rem);gap:4px 20px;align-items:center;text-align:left}
+.cols{padding:8px 20px;border-block:1px solid var(--line);background:var(--strip);font-size:14px;font-weight:500}
+.al button{width:100%;background:none;border:0;border-top:1px solid var(--rule);padding:11px 20px;min-height:48px}.al li:first-child button{border-top:0}
+.al button:hover,.ct:hover{background:var(--strip)}.al button:focus-visible,.ct:focus-visible{outline-offset:-4px}
+.al .n{font:600 16px var(--mono);white-space:nowrap}.al .n small{font-size:15px;font-weight:500}.al .u .n{color:var(--warn)}
+.al b{font-weight:500}.al .dt{font:15px var(--mono)}.al .ag{color:var(--warn);font:15px var(--mono)}
+.m{display:block;height:11px;border:1px solid var(--line)}.m i{display:block;height:100%;background:var(--ink)}.u .m i{background:var(--warn)}
+#eh{padding:10px 20px;background:var(--strip);border-bottom:1px solid var(--line);font-size:16px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;padding:22px 20px 16px}
+.tabs{display:flex;flex-wrap:wrap;padding:0 20px 24px;gap:8px 0}
+.tabs button{min-height:44px;padding:8px 15px;border:1px solid var(--edge);background:var(--field);margin-right:-1px}
+.tabs button span{font:14px var(--mono);margin-left:4px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp .strip{border-top:1px solid var(--line)}.grp h2{font-size:17px}
+.ct{width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,5fr) 6.5rem;gap:4px 20px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:12px 20px;min-height:48px}
+.ct b{font-weight:500}.ct span{color:var(--soft)}.ct .c{text-align:right;color:var(--ink);font:15px var(--mono)}.ct .c small{display:block;color:var(--warn);font-size:14px}
+.none{padding:28px 20px;color:var(--soft)}
+footer{color:var(--soft);font-size:14px}footer .w{padding:14px 20px;border-top:1px solid var(--line)}
+dialog{border:0;border-left:1px solid var(--line);padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(620px,100vw);max-width:none;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#090c0d99}
+.dh{padding:20px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}.dh p{color:var(--soft);margin-top:4px}
+.dh h2{font-size:24px}
+.db>h3{padding:9px 20px;background:var(--strip);border-bottom:1px solid var(--line);font-size:16px}.db>p{padding:16px 20px 20px;border-bottom:1px solid var(--line)}
+.hd{padding:14px 20px;border-bottom:1px solid var(--rule)}.hd>div{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}.hd b{font-weight:600}
+.hd dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 0}.hd dt{color:var(--soft);font-size:14px}.hd dd{margin:0;font:15px/1.5 var(--mono);overflow-wrap:anywhere}
+.tag{font-size:14px;padding:1px 8px;border:1px solid var(--line)}.tag.no{border-style:dashed;color:var(--soft)}
 .w1{color:var(--warn);font-weight:600}
-@media(max-width:860px){.grp{grid-template-columns:minmax(0,1fr)}.grp h2{min-height:0;padding:12px 16px}.grp>div .ct:first-child{border-top:0}.idle,.read,.check{grid-template-columns:minmax(0,1fr)}.check .paper{max-width:460px}}
-@media(max-width:600px){.zone{aspect-ratio:1.1}.tools,.grid{grid-template-columns:minmax(0,1fr)}.al button{grid-template-columns:6.4rem minmax(0,1fr)}.al .t{grid-column:2}
-.ct{grid-template-columns:minmax(0,1fr) auto}.ct .h{grid-column:1/-1;grid-row:2}.hd dl{grid-template-columns:repeat(2,minmax(0,1fr))}nav{width:100%}nav a{flex:1;text-align:center;padding-inline:6px}}
+@media(max-width:1000px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}.samples>*{border-top:1px solid var(--rule)}.samples>:nth-child(odd){border-left:0}.samples>:nth-child(-n+2){border-top:0}}
+@media(max-width:860px){.idle,.read,.check{grid-template-columns:minmax(0,1fr)}.intro,.plate{border-right:0;border-bottom:1px solid var(--line)}.dropc{order:-1;border-bottom:1px solid var(--line)}.zone{min-height:330px}.plate{padding:24px 20px}.check .paper{max-width:460px}
+.cols{display:none}.top h1{border-bottom:1px solid var(--line)}.al button{grid-template-columns:6.8rem minmax(0,1fr)}.al button>:nth-child(n+3){grid-column:2}
+.ct{grid-template-columns:minmax(0,1fr) 6.5rem}.ct>*{grid-column:1}.ct .c{grid-column:2;grid-row:1/3}}
+@media(max-width:600px){.w{border-inline:0}.tools,.grid{grid-template-columns:minmax(0,1fr)}.hd dl{grid-template-columns:repeat(2,minmax(0,1fr))}header .w{display:block}header strong{border-bottom:1px solid var(--line)}nav a{flex:1;text-align:center;padding-inline:8px}nav a:first-child{border-left:0}.done li{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="ox"><div class="w"><strong><span class="rs" style="display:contents"></span>Certification registry</strong>
+<header><div class="w"><strong><span class="rs" style="display:contents"></span>Certification registry</strong>
 <nav aria-label="Pages"><a href="#drop" id="nd">Drop files</a><a href="#certifications" id="nl">Certifications <b id="nb"></b></a></nav></div></header>
-<main id="drop" class="ox"><div class="w" id="stage"></div></main>
+<main id="drop"><div class="w" id="stage"></div></main>
 <main id="list" hidden>
-<section class="ox"><div class="w top"><h1 id="ah" tabindex="-1">Expiring soon</h1><ul class="al" id="soon"></ul><h2 id="eh">Already expired</h2><ul class="al" id="gone" style="margin-top:10px"></ul></div></section>
+<section><div class="w top"><h1 id="ah" tabindex="-1">Expiring soon</h1><div class="cols" aria-hidden="true"><span>Time left</span><span>Person</span><span>Certification</span><span>Expires</span><span>Out of 90 days</span></div><ul class="al" id="soon"></ul><h2 id="eh">Already expired</h2><ul class="al" id="gone"></ul></div></section>
 <div class="w"><div class="tools"><label class="f">Search by certification or person<input id="q" type="search" autocomplete="off"></label><label class="f">Provider<select id="pv"></select></label></div>
 <div class="tabs" id="tabs" role="group" aria-label="Category"></div><div id="groups" aria-live="polite"></div></div>
 </main>
@@ -171,11 +179,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // engraved rosette
 let d='';for(let k=0;k<9;k++){for(let i=0;i<=240;i++){const t=i/240*Math.PI*2,r=62+k*3+(26-k)*Math.sin(12*t+k*.35);d+=(i?'L':'M')+(100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1)}}
 const ros=`<svg class="ros" viewBox="0 0 200 200" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width=".6"/></svg>`;
-document.querySelector('.rs').innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 17l-3 11 9-4 9 4-3-11z" fill="#e3cf9d"/><circle cx="15" cy="12" r="11" fill="#e8ad3f"/><circle cx="15" cy="12" r="6.5" fill="none" stroke="#1d4b4c" stroke-width="2"/></svg>';
-
-// flat scalloped seal on poster blocks
-let e='';for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,r=177+7*Math.cos(20*t);e+=(i?'L':'M')+(283+r*Math.cos(t)).toFixed(1)+' '+(200+r*Math.sin(t)).toFixed(1)}
-const art=`<svg class="art" viewBox="0 0 566 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h150a150 150 0 0 1-150 150z" fill="#c8472a"/><path d="M566 400h-170a170 170 0 0 1 170-170z" fill="#6f9490"/><path d="M566 0v110a110 110 0 0 1-110-110z" fill="#1d4b4c"/><path d="M0 400v-120a120 120 0 0 1 120 120z" fill="#8a8a4a"/><g><path d="${e}" fill="#e8ad3f"/><circle cx="283" cy="200" r="160" fill="none" stroke="#fbf4e2" stroke-width="3"/></g></svg>`;
+document.querySelector('.rs').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2"><path d="M4 1.5h11l5 5v16H4z" stroke="currentColor"/><path d="M8 13l3 3 5-6" stroke="var(--blue)"/></svg>';
 
 // dates, all local
 const T=new Date();T.setHours(0,0,0,0);
@@ -183,8 +187,7 @@ const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+Stri
 const day=(n,y=0)=>iso(new Date(T.getFullYear()+y,T.getMonth(),T.getDate()+n));
 const par=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const left=s=>Math.round((par(s)-T)/864e5),fmt=s=>s?par(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
-const SOON=90,URGENT=30,CATS=['Cloud','Security','Data & AI','Networking','Project Management','Other'],L='#fbf4e2',D='#1c2b2a',
-HUE={'Cloud':['#2f6466',L],'Security':['#a83a20',L],'Data & AI':['#e8ad3f',D],'Networking':['#3f5f7f',L],'Project Management':['#66672f',L],'Other':['#7a4a55',L]};
+const SOON=90,URGENT=30,CATS=['Cloud','Security','Data & AI','Networking','Project Management','Other'];
 
 const certs=[
 ['saa','AWS Certified Solutions Architect – Associate','Amazon Web Services','Cloud','Shows that someone can design reliable, secure and cost-aware systems on AWS. Useful for people planning or reviewing cloud projects.'],
@@ -210,12 +213,12 @@ const holds=[
 // sample files
 const F=(name,cert,prov,id,iss,exp)=>({name,cert,prov,id,iss,exp});
 const samples={
-aws:{file:'aws-architect.pdf',label:'AWS certificate (PDF)',type:'cert',who:'Priya Nair',items:[{cert:certs[0].n,prov:certs[0].p,cat:'Cloud',id:'AWS-93852',iss:day(-6),exp:day(-6,3)}]},
-ccna:{file:'ccna-scan.png',label:'Blurry CCNA scan (PNG)',type:'cert',blur:1,shown:'Daniel Wong',who:'Danie1 Wong',unsure:1,items:[{cert:'CCNA',prov:'Cisco',cat:'Networking',id:'CSCO-14927',iss:day(-475),exp:day(-475,3)}]},
-cv:{file:'hafiz-resume.pdf',label:'Resume (PDF)',type:'cv',who:'Hafiz Osman',items:[
+aws:{file:'aws-architect.pdf',label:'AWS certificate',type:'cert',who:'Priya Nair',items:[{cert:certs[0].n,prov:certs[0].p,cat:'Cloud',id:'AWS-93852',iss:day(-6),exp:day(-6,3)}]},
+ccna:{file:'ccna-scan.png',label:'Blurry CCNA scan',type:'cert',blur:1,shown:'Daniel Wong',who:'Danie1 Wong',unsure:1,items:[{cert:'CCNA',prov:'Cisco',cat:'Networking',id:'CSCO-14927',iss:day(-475),exp:day(-475,3)}]},
+cv:{file:'hafiz-resume.pdf',label:'Resume',type:'cv',who:'Hafiz Osman',items:[
  {cert:certs[2].n,prov:certs[2].p,cat:'Cloud',id:'',iss:day(-650),exp:day(-650,2)},{cert:'CCNA',prov:'Cisco',cat:'Networking',id:'',iss:day(-300),exp:day(-300,3)},{cert:'Professional Scrum Master I',prov:'Scrum.org',cat:'Project Management',id:'',iss:day(-800),exp:''}]},
-inv:{file:'invoice-2214.jpg',label:'Invoice, not a certificate (JPEG)',type:'inv',who:'Grace Tan',items:[{cert:'',prov:'',id:'',iss:'',exp:''}]},
-doc:{file:'my-certs.docx',label:'Word file (DOCX)'}
+inv:{file:'invoice-2214.jpg',label:'Invoice, to be blocked',type:'inv',who:'Grace Tan',items:[{cert:'',prov:'',id:'',iss:'',exp:''}]},
+doc:{file:'my-certs.docx',label:'Word file'}
 };
 const f=(k,v,c='')=>`<span data-f="${k}" class="${c}">${esc(v)}</span>`;
 function paper(s,url){
@@ -230,11 +233,12 @@ function paper(s,url){
 let run=0,cur=null,queue=[],total=0;
 const stage=$('stage'),wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,250):ms));
 const show=h=>{stage.innerHTML=h;scrollTo(0,0);stage.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})};
-const count=()=>total>1?`<p style="margin-bottom:10px">File ${total-queue.length} of ${total}</p>`:'';
+const count=()=>total>1?`<p class="cnt">File ${total-queue.length} of ${total}</p>`:'';
 function idle(err=''){run++;if(cur?.url)URL.revokeObjectURL(cur.url);cur=null;queue=[];total=0;
- show(`<div class="idle"><div><h1 tabindex="-1">Drop your certificates here</h1><p class="lead">Add a certificate, or a resume that lists several. The AI reads the details, you check them, and they join the team list.</p><div role="alert">${err?`<p class="err">${esc(err)}</p>`:''}</div></div>
- <div style="position:relative"><input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg"><label class="zone" for="file" id="zone">${art}<b>Drop files or choose from your device</b><span>PDF, PNG or JPEG. Images are turned into PDFs.</span><span class="btn">Choose files</span></label></div></div>
- <div class="samples"><p>No file handy? Try one of these samples.</p><div>${Object.entries(samples).map(([k,s])=>`<button data-s="${k}">${s.label}</button>`).join('')}</div></div>`)}
+ show(`<div class="idle"><div class="intro"><h1 tabindex="-1">Drop your certificates here</h1><p class="lead">Add a certificate, or a resume that lists several. You check what was read before it joins the team list.</p><div role="alert">${err?`<p class="err">${esc(err)}</p>`:''}</div>
+ <dl class="spec"><div><dt>Accepts</dt><dd>PDF, PNG, JPEG</dd></div><div><dt>Must show</dt><dd>Name, certification, provider</dd></div><div><dt>Also reads</dt><dd>Credential ID, issue date, expiry date</dd></div><div><dt>Stored as</dt><dd>PDF</dd></div></dl></div>
+ <div class="dropc"><input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg"><label class="zone" for="file" id="zone"><i class="fr"></i><b>Drop files or choose from your device</b><span>One file or several at once</span><span class="btn">Choose files</span></label></div></div>
+ <div class="samples"><p>No file handy? Try a sample.</p>${Object.entries(samples).map(([k,s])=>`<button data-s="${k}">${s.label}<span>${s.file}</span></button>`).join('')}</div>`)}
 const okType=n=>/\.(pdf|png|jpe?g)$/i.test(n);
 function take(files){files=[...files];if(!files.length)return;const bad=files.filter(x=>!okType(x.name)),good=files.filter(x=>okType(x.name));
  if(!good.length)return idle(`${bad.map(x=>x.name).join(', ')} can’t be added. Only PDF, PNG and JPEG files are accepted.`);
@@ -254,7 +258,7 @@ async function reading(s,live){
  const i=s.items[0],cv=s.type==='cv',NF='Not found';
  const rows=cv?[['name','Name',s.who],...s.items.map((x,n)=>['c'+n,'Certification '+(n+1),x.cert+', '+x.prov])]
  :[['prov','Provider',i.prov],['name','Name',s.who],['cert','Certification',i.cert],['iss','Issue date',fmt(i.iss)],['exp','Expiry date',fmt(i.exp)],['id','Credential ID',i.id]];
- show(`${count()}<div class="read">${paper(s,s.url)}<div><h2 tabindex="-1" id="rh">The AI is reading your page</h2><p>${esc(s.pdf)}</p>${s.real?'<p style="margin-top:8px;color:#f7c9a8">This is a mockup, so the details shown are samples, not read from your file.</p>':''}<ul class="found" id="fd">${rows.map(r=>`<li class="wait"><span>${r[1]}</span><b>Looking…</b></li>`).join('')}</ul><div id="after" role="alert"></div><div class="acts" id="ca"><button class="btn alt" data-a="cancel">Cancel</button></div></div></div>`);
+ show(`${count()}<div class="read"><div class="plate">${paper(s,s.url)}</div><div><div class="strip"><h2 tabindex="-1" id="rh">Reading your file</h2><span>${esc(s.pdf)}</span></div>${s.real?'<p class="real">This is a mockup, so the details shown are samples, not read from your file.</p>':''}<ul class="found" id="fd">${rows.map(r=>`<li class="wait"><span>${r[1]}</span><b>Looking…</b></li>`).join('')}</ul><div id="after" role="alert"></div><div class="acts" id="ca"><button class="btn alt" data-a="cancel">Cancel</button></div></div></div>`);
  const p=stage.querySelector('.paper');p.insertAdjacentHTML('beforeend','<div class="beam" id="beam"></div>');const beam=$('beam');
  const to=y=>beam.style.transform=`translateY(${y}px)`;
  await wait(700);if(!live())return;
@@ -263,15 +267,15 @@ async function reading(s,live){
   const b=el?.getBoundingClientRect(),q=p.getBoundingClientRect();to(el?b.bottom-q.top+4:q.height*(n+1)/(rows.length+1));
   await wait(600);if(!live())return;const li=$('fd').children[n];
   if(el&&v)el.classList.add('hit');li.className=v?'in':'no';li.lastChild.textContent=v||NF;await wait(330);if(!live())return}
- to(p.clientHeight+80);
+ to(p.clientHeight+20);
  const miss=[[s.who,'the person’s name'],[i.cert,'a certification name'],[i.prov,'a certification provider']].filter(x=>!x[0]).map(x=>x[1]);
- if(miss.length){$('rh').textContent='The AI has finished reading';$('ca').hidden=true;$('after').innerHTML=`<div class="block"><h2>This file was blocked</h2><p>It doesn’t look like a certification. The AI couldn’t find:</p><ul>${miss.map(x=>`<li>${x}</li>`).join('')}</ul><p>Nothing was added to the list.</p><div class="acts"><button class="btn" data-a="next">${queue.length?'Go to the next file':'Try another file'}</button></div></div>`;$('after').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});return}
- $('rh').textContent='Got it. Now check the details';await wait(1000);if(live())check()}
+ if(miss.length){$('rh').textContent='Finished reading';$('ca').hidden=true;$('after').innerHTML=`<div class="block"><h2>This file was blocked</h2><p>It doesn’t look like a certification. We couldn’t find:</p><ul>${miss.map(x=>`<li>${x}</li>`).join('')}</ul><p>Nothing was added to the list.</p><div class="acts"><button class="btn" data-a="next">${queue.length?'Go to the next file':'Try another file'}</button></div></div>`;$('after').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});return}
+ $('rh').textContent='Finished reading';await wait(1000);if(live())check()}
 function check(){const s=cur,cv=s.type==='cv';
  const nameF=`<label class="f full">Name<input id="who" list="people" value="${esc(s.who)}" autocomplete="off">${s.unsure?'<small class="q">The scan was blurry here. Please check the spelling.</small>':''}<span class="e" id="who-e"></span></label>`;
  const item=(x,n)=>{const I=(k,l,t='text',more='')=>`<label class="f">${l}<input id="${k}${n}" data-n="${n}" data-k="${k}" type="${t}" value="${esc(x[k])}" ${more}><span class="e" id="${k}${n}-e"></span></label>`;
  return`<fieldset id="fs${n}">${cv?`<div class="fh"><h3>Certification ${n+1}</h3><button type="button" class="lk" data-rm="${n}">Leave out</button></div>`:''}<div class="grid"><div class="full">${I('cert','Certification name','text','list="certn" autocomplete="off"')}</div>${I('prov','Provider')}<label class="f">Category<select id="cat${n}" data-n="${n}" data-k="cat">${CATS.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${I('iss','Issue date (optional)','date')}<div>${I('exp','Expiry date','date',x.never?'disabled':'')}<label class="tick"><input type="checkbox" id="never${n}" data-n="${n}" data-k="never" ${x.never?'checked':''}>No expiry</label></div><div class="full">${I('id','Credential ID (optional)')}</div></div></fieldset>`};
- show(`${count()}<form class="panel" id="cf" novalidate><h2 tabindex="-1">Check the details before adding</h2><p class="note">${cv?'These came from a resume, so they’ll be marked “No certificate yet” until the certificate itself is dropped in.':'Correct anything the AI got wrong. Nothing is added until you confirm.'}${s.real?' This is a mockup, so these are sample details, not read from your file.':''}</p><div class="check"><div>${paper(s,s.url)}<p style="margin-top:10px;color:var(--soft);font-size:15px">Stored as ${esc(s.pdf)}</p></div><div><div class="grid">${nameF}</div>${s.items.map((x,n)=>x.out?'':item(x,n)).join('')}<div class="acts"><button class="btn">Add to the list</button><button type="button" class="btn alt" data-a="next">Discard this file</button></div></div></div></form>`)}
+ show(`${count()}<form id="cf" novalidate><div class="strip"><h2 tabindex="-1">Check the details before adding</h2></div><p class="note">${cv?'These came from a resume, so they’ll be marked “No certificate yet” until the certificate itself is dropped in.':'Correct anything that was misread. Nothing is added until you confirm.'}${s.real?' This is a mockup, so these are sample details, not read from your file.':''}</p><div class="check"><div class="plate">${paper(s,s.url)}<p>Stored as ${esc(s.pdf)}</p></div><div class="fm"><div class="grid">${nameF}</div>${s.items.map((x,n)=>x.out?'':item(x,n)).join('')}<div class="acts"><button class="btn">Add to the list</button><button type="button" class="btn alt" data-a="next">Discard this file</button></div></div></div></form>`)}
 function validate(){let first;const bad=(id,m)=>{const el=$(id),e=$(id+'-e');e.textContent=m;el.setAttribute('aria-invalid',!!m);if(m&&!first)first=el};
  bad('who',cur.who.trim()?'':'Enter the person’s name.');
  cur.items.forEach((x,n)=>{if(x.out)return;bad('cert'+n,x.cert.trim()?'':'Enter the certification name.');bad('prov'+n,x.prov.trim()?'':'Enter the provider.');
@@ -280,14 +284,14 @@ function validate(){let first;const bad=(id,m)=>{const el=$(id),e=$(id+'-e');e.t
 const same=(a,b)=>a.trim().replace(/\s+/g,' ').toLowerCase()===b.trim().replace(/\s+/g,' ').toLowerCase();
 function add(){const proof=cur.type!=='cv',out=[],known=holds.find(h=>same(h.who,cur.who)),who=known?known.who:cur.who.trim();
  cur.items.filter(x=>!x.out).forEach(x=>{let c=certs.find(c=>same(c.n,x.cert)&&same(c.p,x.prov));
- if(!c){c={id:'n'+certs.length,n:x.cert.trim(),p:x.prov.trim(),about:'New to the registry. In the real app, the AI would draft a short description here for someone to approve.'};certs.push(c)}
+ if(!c){c={id:'n'+certs.length,n:x.cert.trim(),p:x.prov.trim(),about:'New to the registry. In the real app, a short description would be drafted here for someone to approve.'};certs.push(c)}
  c.c=x.cat;const rec={who,cid:c.id,iss:x.iss,exp:x.never?null:x.exp,id:x.id.trim(),proof},old=holds.find(h=>h.cid===c.id&&h.who===who);let m;
  if(!old){holds.push(rec);m=proof?'Added with its certificate':'Added, no certificate yet'}
  else if(proof){m=old.proof?'Updated with the newer certificate':'Certificate is now on file';if(old.proof&&old.exp&&rec.exp&&rec.exp<old.exp)m='Already listed with a later expiry date, so nothing changed';else Object.assign(old,rec)}
  else m='Already listed, so nothing changed';
  out.push([c.n,m])});
  paint();const more=queue.length;
- show(`<div class="panel done"><h2 tabindex="-1">${esc(who)}’s details are saved</h2><ul>${out.map(o=>`<li><b>${esc(o[0])}</b><span>${o[1]}</span></li>`).join('')}</ul><div class="acts">${more?`<button class="btn" data-a="next">Go to the next file</button>`:`<a class="btn" href="#certifications" style="text-decoration:none">See the list</a><button class="btn alt" data-a="next">Drop another file</button>`}</div></div>`)}
+ show(`<div class="done"><div class="strip"><h2 tabindex="-1">${esc(who)}’s details are saved</h2></div><ul>${out.map(o=>`<li><b>${esc(o[0])}</b><span>${o[1]}</span></li>`).join('')}</ul><div class="acts">${more?`<button class="btn" data-a="next">Go to the next file</button>`:`<a class="btn" href="#certifications" style="text-decoration:none">See the list</a><button class="btn alt" data-a="next">Drop another file</button>`}</div></div>`)}
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.s){const s=samples[b.dataset.s];if(!s.items)return idle(`${s.file} can’t be added. Only PDF, PNG and JPEG files are accepted.`);queue=[structuredClone(s)];total=1;next()}
  if(b.dataset.a==='cancel')idle();if(b.dataset.a==='next')next();
@@ -304,17 +308,17 @@ let cat='All';
 const byId=id=>certs.find(c=>c.id===id),dl=n=>`${n} ${n===1?'day':'days'}`;
 function paint(){
  const a=holds.filter(h=>h.exp).map(h=>({...h,n:left(h.exp),c:byId(h.cid)})).filter(h=>h.n<=SOON).sort((x,y)=>x.n-y.n),so=a.filter(h=>h.n>=0),go=a.filter(h=>h.n<0);
- const row=h=>`<li><button data-c="${h.cid}" class="${h.n<=URGENT?'u':''}"><div class="n">${h.n<0?'Expired':h.n===0?'Today':h.n+` <small>${h.n===1?'day':'days'} left</small>`}</div><div><b>${esc(h.who)}</b><span>${esc(h.c.n)}</span></div><div class="t">${h.n<0?'':`<div class="m"><i style="width:${Math.max(3,h.n/SOON*100)}%"></i></div>`}<span>${h.n<0?dl(-h.n)+' ago, ':'Expires '}${fmt(h.exp)}</span></div></button></li>`;
+ const row=h=>`<li><button data-c="${h.cid}" class="${h.n<=URGENT?'u':''}"><span class="n">${h.n<0?'Expired':h.n===0?'Today':h.n+` <small>${h.n===1?'day':'days'} left</small>`}</span><b>${esc(h.who)}</b><span>${esc(h.c.n)}</span><span class="dt">${fmt(h.exp)}</span>${h.n<0?`<span class="ag">${dl(-h.n)} ago</span>`:`<span class="m"><i style="width:${Math.max(3,h.n/SOON*100)}%"></i></span>`}</button></li>`;
  $('soon').innerHTML=so.map(row).join('')||'<li>Nothing expires in the next 90 days.</li>';$('gone').innerHTML=go.map(row).join('');$('eh').hidden=$('gone').hidden=!go.length;
  $('nb').textContent=a.length;$('nb').hidden=!a.length;$('nb').setAttribute('aria-label',a.length+' need recertifying');
  $('people').innerHTML=[...new Set(holds.map(h=>h.who))].sort().map(x=>`<option value="${esc(x)}">`).join('');$('certn').innerHTML=certs.map(c=>`<option value="${esc(c.n)}">`).join('');
  const v=$('pv').value;$('pv').innerHTML='<option value="">All providers</option>'+[...new Set(certs.map(c=>c.p))].sort().map(p=>`<option>${esc(p)}</option>`).join('');$('pv').value=v;filter()}
 function filter(){const q=$('q').value.trim().toLowerCase(),p=$('pv').value;
  const m=certs.filter(c=>(!p||c.p===p)&&(!q||(c.n+' '+c.p).toLowerCase().includes(q)||holds.some(h=>h.cid===c.id&&h.who.toLowerCase().includes(q))));
- $('tabs').innerHTML=['All',...CATS].map(c=>`<button data-t="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} ${c==='All'?m.length:m.filter(x=>x.c===c).length}</button>`).join('');
- $('groups').innerHTML=CATS.filter(c=>cat==='All'||c===cat).map(c=>{const l=m.filter(x=>x.c===c);return l.length?`<section class="grp" style="--k:${HUE[c][0]};--kt:${HUE[c][1]}"><h2>${esc(c)}</h2><div>${l.map(x=>{const h=holds.filter(h=>h.cid===x.id),r=h.filter(h=>h.exp&&left(h.exp)<=SOON).length;return`<button class="ct" data-c="${x.id}"><div><b>${esc(x.n)}</b><span>${esc(x.p)}</span></div><span class="h">${h.map(h=>esc(h.who)+(h.proof?'':' (no certificate yet)')).join(', ')}</span><span class="c">${h.length} ${h.length===1?'person':'people'}${r?`<small>${r} to renew</small>`:''}</span></button>`}).join('')}</div></section>`:''}).join('')||'<p class="none">No certifications match. Try another category, provider or search.</p>'}
+ $('tabs').innerHTML=['All',...CATS].map(c=>`<button data-t="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} <span>${c==='All'?m.length:m.filter(x=>x.c===c).length}</span></button>`).join('');
+ $('groups').innerHTML=CATS.filter(c=>cat==='All'||c===cat).map(c=>{const l=m.filter(x=>x.c===c);return l.length?`<section class="grp"><div class="strip"><h2>${esc(c)}</h2><span>${l.length} ${l.length===1?"certification":"certifications"}</span></div><div>${l.map(x=>{const h=holds.filter(h=>h.cid===x.id),r=h.filter(h=>h.exp&&left(h.exp)<=SOON).length;return`<button class="ct" data-c="${x.id}"><b>${esc(x.n)}</b><span>${esc(x.p)}</span><span class="h">${h.map(h=>esc(h.who)+(h.proof?'':' (no certificate yet)')).join(', ')}</span><span class="c">${h.length} ${h.length===1?'person':'people'}${r?`<small>${r} to renew</small>`:''}</span></button>`}).join('')}</div></section>`:''}).join('')||'<p class="none">No certifications match. Try another category, provider or search.</p>'}
 function open(id){const c=byId(id),h=holds.filter(h=>h.cid===id);
- $('dlg').innerHTML=`<div class="ox dh"><button class="btn" data-x>Close</button><h2 id="dt">${esc(c.n)}</h2><p>${esc(c.p)}, ${esc(c.c)}</p></div><div class="db"><h3>What it’s for</h3><p>${esc(c.about)}</p><h3>Who has it</h3>${h.map(h=>{const n=h.exp?left(h.exp):null,w=n!==null&&n<=SOON;return`<div class="hd"><div><b>${esc(h.who)}</b><span class="tag ${h.proof?'':'no'}">${h.proof?'Certificate on file':'No certificate yet'}</span></div><dl><div style="display:block"><dt>Issued</dt><dd>${fmt(h.iss)||'Not given'}</dd></div><div style="display:block"><dt>Expires</dt><dd class="${w?'w1':''}">${h.exp?fmt(h.exp):'No expiry'}${w?`<br>${n<0?'Expired':n===0?'Today':dl(n)+' left'}`:''}</dd></div><div style="display:block"><dt>Credential ID</dt><dd>${esc(h.id)||'Not given'}</dd></div></dl></div>`}).join('')}</div>`;$('dlg').showModal();$('dlg').scrollTop=0}
+ $('dlg').innerHTML=`<div class="dh"><div><h2 id="dt">${esc(c.n)}</h2><p>${esc(c.p)}, ${esc(c.c)}</p></div><button class="btn alt" data-x>Close</button></div><div class="db"><h3>What it’s for</h3><p>${esc(c.about)}</p><h3>Who has it</h3>${h.map(h=>{const n=h.exp?left(h.exp):null,w=n!==null&&n<=SOON;return`<div class="hd"><div><b>${esc(h.who)}</b><span class="tag ${h.proof?'':'no'}">${h.proof?'Certificate on file':'No certificate yet'}</span></div><dl><div style="display:block"><dt>Issued</dt><dd>${fmt(h.iss)||'Not given'}</dd></div><div style="display:block"><dt>Expires</dt><dd class="${w?'w1':''}">${h.exp?fmt(h.exp):'No expiry'}${w?`<br>${n<0?'Expired':n===0?'Today':dl(n)+' left'}`:''}</dd></div><div style="display:block"><dt>Credential ID</dt><dd>${esc(h.id)||'Not given'}</dd></div></dl></div>`}).join('')}</div>`;$('dlg').showModal();$('dlg').scrollTop=0}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.c)open(b.dataset.c);if(b?.dataset.t){cat=b.dataset.t;filter();[...$('tabs').children].find(x=>x.dataset.t===cat).focus()}});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('[data-x]'))$('dlg').close()});
 $('q').addEventListener('input',filter);$('pv').addEventListener('change',filter);
