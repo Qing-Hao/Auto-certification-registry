@@ -55,6 +55,30 @@ To compare another model, set `OPENAI_MODEL` in `.env` and add `--label some-nam
 
 Prices are set in `score.py` and models in `.env`. Check both before quoting a cost.
 
+## Experiments
+
+To learn what causes a difference, change one thing at a time. `experiments.py` does that. The results are in [EXPERIMENTS.md](EXPERIMENTS.md).
+
+List the experiments:
+
+```bash
+python experiments.py
+```
+
+Run one, on all 96 files:
+
+```bash
+python experiments.py unsure-model
+```
+
+Before the first one, measure OCR alone, with nothing else running:
+
+```bash
+python experiments.py --time-ocr
+```
+
+To add an experiment, copy an entry in `EXPERIMENTS`, name the one thing that changes, and list what stays the same.
+
 ## Logo detection
 
 `reader/logo.py` finds provider logos on a page without any outside service. The `gated` setup uses it as a hint for the person when a certification is not on our list. Download the reference logos once before using `gated`:

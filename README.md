@@ -203,7 +203,33 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 Each setup was changed only between rounds. The fairest number is always the first run on files that nobody had tuned for.
 
-### The final test
+### One change at a time
+
+These experiments each change a single thing and keep everything else the same: the same 96 made-up files, the same code, the same Jev version and three runs each. The full tables are in [`benchmark/EXPERIMENTS.md`](benchmark/EXPERIMENTS.md).
+
+| What was changed | Options | Right outcome, of 96 | US$ per 1,000 files | Conclusion |
+|---|---|---|---|---|
+| Who judges the document | Fixed rules | 49 | 0 | Rules blocked 5 files wrongly, Jev none |
+| | Jev | 59 to 60 | 0.04 | |
+| How the details are found | Fixed rules | 59 to 60 | 0.04 | The biggest improvement of all |
+| | **Jev picks from a list** | **93** | 0.08 | |
+| Unsure files | Straight to a person | 93 | 0.08 | The LLM solves one more file |
+| | **First to an LLM** | **94** | 0.12 | |
+| The LLM behind Jev | **`gpt-6-luna`** | **94** | 0.12 | A stronger LLM changes nothing here, because only 10 files reach it |
+| | `gpt-6.1-terra` | 94 | 0.47 | |
+| | `gpt-6.2-sol` | 94 | 0.86 | |
+| The LLM on its own | `gpt-6-luna` | 93 to 94 | 0.42 | Here a stronger LLM does help |
+| | `gpt-6.1-terra` | 95 | 3.86 | |
+| | `gpt-6.2-sol` | 96 | 7.85 | |
+| Jev in front of Sol, or Sol alone | Jev, then Sol | 94 | 0.86 | Sol alone is more accurate, and costs about nine times more |
+| | Sol alone | 96 | 7.85 | |
+
+- Sol alone also gave the same result for all 96 files in all three runs. Luna alone did so for 84, and Jev with Luna for 95.
+- Luna alone let two wrong files in. No other option in the last four experiments did.
+- The two files that Jev with any LLM gets wrong are the washed-out name and the staff spreadsheet described below. In the first case Jev is sure, so the LLM is never asked.
+- Jev's questions were improved using these files, so comparisons with an LLM slightly favour Jev.
+
+### The blind test before that
 
 Thirty new made-up files were written by a separate AI agent that was told not to look at the readers. The readers were saved first and then run three times, unchanged. The table shows the first run.
 
@@ -236,14 +262,16 @@ The one mistake of the small LLM was accepting a post about somebody else's cert
 
 ### Speed
 
-Speed was not a reason to choose the gates, but they are not slower. These are 15 of the made-up files, uploaded one at a time to the app on a computer with four processor cores:
+Speed was not a reason to choose the gates, but they are not slower than an LLM.
 
-| Route | Typical time | Range |
+| Route | Typical time | When the LLM is used |
 |---|---|---|
-| Jev + LLM (gates) | 1.3 seconds | 1.0 to 2.4 |
-| LLM only | 1.9 seconds | 1.5 to 2.7 |
+| Jev, then `gpt-6-luna` if unsure | 1.9 seconds | 5.5 seconds, for about one file in ten |
+| `gpt-6-luna` only | 1.7 seconds | |
+| `gpt-6.1-terra` only | 2.5 seconds | |
+| `gpt-6.2-sol` only | 2.1 seconds | |
 
-Almost all of the gates' time is OCR. Jev itself takes about 0.1 seconds. None of these 15 files needed the LLM. When one does, it adds about 2 seconds. Many uploads at once make the gates slower, because OCR uses our own processor. The LLM route does not have that problem.
+Almost all of the gates' time is OCR, about 1.7 seconds on four processor cores. Jev itself takes about 0.1 seconds. Many uploads at once make the gates slower, because OCR uses our own processor.
 
 ### What this taught us
 
@@ -251,7 +279,8 @@ Almost all of the gates' time is OCR. Jev itself takes about 0.1 seconds. None o
 - **A model that only picks is easy to check.** Every value comes from the page, and the LLM's values are accepted only if they are printed on the page too.
 - **But a sure answer can still be wrong.** The washed-out name shows why the person has to confirm, and why a high probability is not proof.
 - **Few files need the LLM.** Over all 96 test files, about one in ten was sent to it.
-- **The larger LLM is the most accurate, and simpler.** The gates cost about 30 times less, and most pages and IDs stay on our server. Names are still sent to Jev.
+- **The strongest LLM on its own is the most accurate, and simpler.** The gates cost far less, and most pages and IDs stay on our server. Names are still sent to Jev.
+- **Change one thing at a time.** The first comparisons mixed the method and the model. Only separate experiments showed that a stronger LLM helps on its own, but not behind Jev.
 - **Most logos do not need to be recognised.** The certification list already says who awards what. A free local detector finds the logo when the certification is not on the list, and shows it to the person as a hint.
 - **The certification list can repair names, but not IDs.** Look-alike letters in an ID (I, l, 1) are flagged for a person.
 - **Text stored inside a PDF cannot be trusted blindly.** Some test PDFs that looked fine gave back broken hyphens in their IDs.
