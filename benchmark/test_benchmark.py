@@ -44,7 +44,7 @@ def test_no_id_leaves_the_computer(folder, answers):
 
 @pytest.mark.parametrize("p,want", [
     (P(earned=.97), "certificate"), (P(resume=.95), "resume"), (P(failed=.98), "block"), (P(paperwork=.95), "block"), (P(), "block"),
-    (P(earned=.5), "person"), (P(earned=.95, paperwork=.95), "person"), (P(earned=.95, failed=.4), "person"), (P(course_only=.95), "person"), (P(earned=.95, course_only=.6), "person"),
+    (P(earned=.5), "person"), (P(earned=.95, paperwork=.95), "person"), (P(earned=.95, failed=.4), "person"), (P(course_only=.95), "person"), (P(course_only=.97, paperwork=.92), "person"), (P(course_only=.95, failed=.95), "block"), (P(earned=.95, course_only=.6), "person"),
     (P(earned=.97, paperwork=.15, failed=.15, course_only=.15, writing_about=.15), "certificate"), (P(earned=.97, paperwork=.3), "person"), (P(earned=.3), "person"),
     (P(earned=.98, writing_about=.95), "block"), (P(earned=.98, writing_about=.5), "person"), (P(resume=.95, writing_about=.95), "person"),
     (P(earned=.98, resume=.95), "resume"), (P(resume=.95, failed=.5, paperwork=.5), "resume"), (P(resume=.95, paperwork=.95), "person")])

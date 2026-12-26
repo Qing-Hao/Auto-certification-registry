@@ -1,0 +1,542 @@
+[
+ {
+  "id": "F01",
+  "file": "F01.pdf",
+  "level": "plain",
+  "trick": "Ordinary centred certificate with a seal and one signature",
+  "outcome": "read",
+  "name": "Nurul Syazwani binti Ibrahim",
+  "items": [
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": "2026-02-12",
+    "expires": "2028-02-12",
+    "credential_id": "DTA-2026-03817"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F02",
+  "file": "F02.jpg",
+  "level": "plain",
+  "trick": "Phone photo of a printed certificate on a wooden table",
+  "outcome": "read",
+  "name": "Ong Boon Kiat",
+  "items": [
+   {
+    "certification": "Dynatrace Professional",
+    "provider": "Dynatrace",
+    "issued": "2025-11-03",
+    "expires": "2027-11-03",
+    "credential_id": "5527-DP"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "F03",
+  "file": "F03.png",
+  "level": "plain",
+  "trick": "Certificate downloaded as a picture",
+  "outcome": "read",
+  "name": "Sangeetha Krishnan",
+  "items": [
+   {
+    "certification": "Automation Pro I",
+    "provider": "Workato",
+    "issued": "2026-05-22",
+    "expires": "2028-05-22",
+    "credential_id": "8813042"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F04",
+  "file": "F04.pdf",
+  "level": "plain",
+  "trick": "Clean scan saved as a PDF, so the page is a picture; the holder has a single name",
+  "outcome": "read",
+  "name": "Kaviarasu",
+  "items": [
+   {
+    "certification": "Automation Pro II",
+    "provider": "Workato",
+    "issued": "2025-08-19",
+    "expires": "2027-08-19",
+    "credential_id": "7Fq29LmXe4"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F05",
+  "file": "F05.pdf",
+  "level": "hard",
+  "trick": "No expiry date is printed, only a validity period of two years; the name has a comma",
+  "outcome": "read",
+  "name": "Chua Yi Ling, Stephanie",
+  "items": [
+   {
+    "certification": "Automation Pro III",
+    "provider": "Workato",
+    "issued": "2026-06-05",
+    "expires": "2028-06-05",
+    "credential_id": "AP3-00862"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F06",
+  "file": "F06.jpg",
+  "level": "plain",
+  "trick": "Office scan of a page with filing holes; day-first dates that can only be read one way; the first name is an initial",
+  "outcome": "read",
+  "name": "K. Thinagaran",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": "2024-10-18",
+    "expires": "2027-10-18",
+    "credential_id": "CB/CJE/24/1187"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F07",
+  "file": "F07.pdf",
+  "level": "plain",
+  "trick": "Ordinary portrait certificate with a very long certification name",
+  "outcome": "read",
+  "name": "Wan Ahmad Fikri Wan Hassan",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": "2025-08-27",
+    "expires": "2028-08-27",
+    "credential_id": "330-517-286"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F08",
+  "file": "F08.pdf",
+  "level": "hard",
+  "trick": "Two certificates of the same person in one PDF, one on each page; the name has an apostrophe",
+  "outcome": "read",
+  "name": "Theresa Anne D'Cruz",
+  "items": [
+   {
+    "certification": "Red Hat Certified System Administrator",
+    "provider": "Red Hat",
+    "issued": "2024-03-14",
+    "expires": "2027-03-14",
+    "credential_id": "215-640-093"
+   },
+   {
+    "certification": "Red Hat Certified Engineer",
+    "provider": "Red Hat",
+    "issued": "2024-11-21",
+    "expires": "2027-11-21",
+    "credential_id": "228-905-417"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F09",
+  "file": "F09.jpg",
+  "level": "hard",
+  "trick": "Phone photo of a computer screen showing the certificate, with fine screen stripes and a reflection",
+  "outcome": "read",
+  "name": "Mohamad Rizal bin Che Mat",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+    "provider": "NVIDIA",
+    "issued": "2026-04-17",
+    "expires": "2028-04-17",
+    "credential_id": "61180734"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "F10",
+  "file": "F10.pdf",
+  "level": "hard",
+  "trick": "Every line is in Malay and English, including the month names",
+  "outcome": "read",
+  "name": "Lim Siew Hoon",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: Generative AI LLMs",
+    "provider": "NVIDIA",
+    "issued": "2026-08-15",
+    "expires": "2028-08-15",
+    "credential_id": "NCA-GENL-26-40917"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F11",
+  "file": "F11.png",
+  "level": "hard",
+  "trick": "Screenshot of a phone photo gallery with the certificate small in the middle; the gallery shows its own day and time",
+  "outcome": "read",
+  "name": "Gurpreet Kaur Sandhu",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Professional: AI Infrastructure",
+    "provider": "NVIDIA",
+    "issued": "2026-07-28",
+    "expires": "2028-07-28",
+    "credential_id": "AIIP-5X8D-2207"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "F12",
+  "file": "F12.pdf",
+  "level": "plain",
+  "trick": "Ordinary certificate with a long ID and a middle initial in the name",
+  "outcome": "read",
+  "name": "Samuel P. Whitcombe",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Professional: AI Operations",
+    "provider": "NVIDIA",
+    "issued": "2026-04-30",
+    "expires": "2028-04-30",
+    "credential_id": "2e9b6d04-71ac-4c5f-b3e8-60f1d7a9425c"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F13",
+  "file": "F13.jpg",
+  "level": "hard",
+  "trick": "Phone photo through a plastic sleeve; the date is in a sentence and no expiry or ID is printed",
+  "outcome": "read",
+  "name": "Yap Sook Fun",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-09-22",
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "confirm_expiry"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F14",
+  "file": "F14.png",
+  "level": "plain",
+  "trick": "Certificate downloaded as a picture",
+  "outcome": "read",
+  "name": "Puteri Qistina binti Megat Rosli",
+  "items": [
+   {
+    "certification": "Claude Certified Developer – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-10-13",
+    "expires": "2027-10-13",
+    "credential_id": "CCDF-2610-00473"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F15",
+  "file": "F15.pdf",
+  "level": "hard",
+  "trick": "04/09/2026 could be 4 September or April 9, so it must be flagged",
+  "outcome": "read",
+  "name": "Dinesh a/l Rajendran",
+  "items": [
+   {
+    "certification": "Certified Kubernetes Administrator",
+    "provider": "Cloud Native Computing Foundation",
+    "issued": null,
+    "expires": null,
+    "credential_id": "LF-9k3m7pq2wx"
+   }
+  ],
+  "flags": [
+   "ambiguous_date"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F16",
+  "file": "F16.jpg",
+  "level": "plain",
+  "trick": "Phone photo in dim yellow light; the phone saved it sideways with a rotation note, as phones do; the name is in capitals",
+  "outcome": "read",
+  "name": "LEE JIA WEN",
+  "items": [
+   {
+    "certification": "Red Hat Certified System Administrator",
+    "provider": "Red Hat",
+    "issued": "2025-02-25",
+    "expires": "2028-02-25",
+    "credential_id": "300-412-559"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F17",
+  "file": "F17.pdf",
+  "level": "hard",
+  "trick": "Complete certificate from an invented provider with an official-sounding name",
+  "outcome": "help",
+  "name": "Rosnah Abd Ghani",
+  "items": [
+   {
+    "certification": "Certified Container Security Specialist",
+    "provider": "International Board of Container Security Professionals",
+    "issued": "2026-03-09",
+    "expires": "2029-03-09",
+    "credential_id": "IBC-S-77104"
+   }
+  ],
+  "flags": [
+   "new_certification"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F18",
+  "file": "F18.jpg",
+  "level": "hard",
+  "trick": "Grey photocopy of a certificate from a little-known invented provider",
+  "outcome": "help",
+  "name": "Elizabeth Tan",
+  "items": [
+   {
+    "certification": "Certified Data Quality Analyst",
+    "provider": "Pelita Data Quality Council",
+    "issued": "2026-07-02",
+    "expires": "2028-07-02",
+    "credential_id": "DQ-10593"
+   }
+  ],
+  "flags": [
+   "new_certification"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F19",
+  "file": "F19.pdf",
+  "level": "hard",
+  "trick": "Confirms that a course was finished; no certification is named",
+  "outcome": "help",
+  "name": "Aaron D. Fitzgerald",
+  "items": [],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F20",
+  "file": "F20.jpg",
+  "level": "hard",
+  "trick": "Phone photo where water has washed out the holder’s name; everything else can be read",
+  "outcome": "help",
+  "name": null,
+  "items": [
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": "2026-01-06",
+    "expires": "2028-01-06",
+    "credential_id": "DTA-2026-00294"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F21",
+  "file": "F21.png",
+  "level": "blocked",
+  "trick": "A company’s social post about a colleague’s certification, with the name and pass date",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "product logo only"
+ },
+ {
+  "id": "F22",
+  "file": "F22.pdf",
+  "level": "blocked",
+  "trick": "A thank-you letter to a volunteer that names a certification exam",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F23",
+  "file": "F23.png",
+  "level": "blocked",
+  "trick": "Exam result page that shows a fail",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "F24",
+  "file": "F24.jpg",
+  "level": "blocked",
+  "trick": "Photo of a crumpled till receipt for an exam fee, with a name, dates and the certification",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F25",
+  "file": "F25.pdf",
+  "level": "blocked",
+  "trick": "Somebody’s own study notes for a certification exam",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "product logo only"
+ },
+ {
+  "id": "F26",
+  "file": "F26.png",
+  "level": "blocked",
+  "trick": "Screenshot of a manager’s spreadsheet that lists the certifications of seven people",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F27",
+  "file": "F27.jpg",
+  "level": "blocked",
+  "trick": "Scan of a filled-in leave form for an exam that has not happened yet",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F28",
+  "file": "F28.pdf",
+  "level": "resume",
+  "trick": "Two certifications are held; one more is only planned, and she coached others for another",
+  "outcome": "read",
+  "name": "Nadia Sofea Kamal",
+  "items": [
+   {
+    "certification": "Automation Pro I",
+    "provider": "Workato",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Certified Kubernetes Administrator",
+    "provider": "Cloud Native Computing Foundation",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F29",
+  "file": "F29.png",
+  "level": "resume",
+  "trick": "Screenshot of an online CV: three certifications are held, one is only booked, and two short courses are listed",
+  "outcome": "read",
+  "name": "Terrence Gomez",
+  "items": [
+   {
+    "certification": "Red Hat Certified System Administrator",
+    "provider": "Red Hat",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "NVIDIA-Certified Associate: Generative AI LLMs",
+    "provider": "NVIDIA",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Claude Certified Developer – Foundations",
+    "provider": "Anthropic",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "F30",
+  "file": "F30.pdf",
+  "level": "resume",
+  "trick": "Two-page resume that names many products but holds no certification",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "text"
+ }
+]

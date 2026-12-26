@@ -40,8 +40,9 @@ def route(p, known=False):
     yes, no = (lambda k: p[k] >= cut["yes"]), (lambda k: p[k] <= cut["no"])
     if yes("writing_about") and not yes("resume"): return "block", "it is writing about a certification, not the certificate"
     if not yes("earned") and not yes("resume"):
-        for k, why in (("failed", "the exam was not passed"), ("paperwork", "it is paperwork, not a certification")):
-            if yes(k): return "block", why
+        if yes("failed"): return "block", "the exam was not passed"
+        if yes("course_only"): return "person", "it may only be a course"
+        if yes("paperwork"): return "block", "it is paperwork, not a certification"
         if no("earned") and no("resume") and no("course_only"): return "block", "it doesn't show a certification"
         return "person", "not sure what this is"
     if not no("writing_about"): return "person", "it may only be writing about a certification"

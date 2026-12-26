@@ -51,7 +51,7 @@ def combine(first, second, doc):
     p = first["answers"]
     could_be = max(p["earned"], p["resume"]) >= 0.5
     other = any(p[k] >= 0.5 for k in jev.SETTINGS["questions"] if k not in ("earned", "resume", "course_only"))
-    if second["outcome"] == "block" and not could_be:
+    if second["outcome"] == "block" and not could_be and p["course_only"] < 0.5:  # a finished course is for a person
         return dict(first, outcome="block", reason=second["reason"])
     if second["outcome"] == "read" and could_be and not other and second["items"]:
         bad = unproven(second, doc)

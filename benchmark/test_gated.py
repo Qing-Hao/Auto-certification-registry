@@ -28,6 +28,7 @@ def test_llm_cannot_overrule_jev():
     assert gated.combine(first(earned=0.2), second(), DOC)["outcome"] == "help"
     assert gated.combine(first(), second("block"), DOC)["outcome"] == "help"
     assert gated.combine(first(earned=0.2), second("block"), DOC)["outcome"] == "block"
+    assert gated.combine(first(earned=0.2, course_only=0.95), second("block"), DOC)["outcome"] == "help"
 
 
 @pytest.mark.parametrize("line,iso,want", [("7th day of March 2026", "2026-03-07", True), ("2026/08/19", "2026-08-19", True), ("05.05.2026", "2026-05-05", True), ("5 June 2026", "2026-05-05", False), ("March 2026", "2026-03-01", False)])

@@ -191,7 +191,7 @@ def tidy_name(s):
     """The name with single spaces, and with words that OCR stuck together taken apart: SyedOmar becomes Syed Omar."""
     out, *rest = GLUED.split(re.sub(r"\s*,\s*", ", ", " ".join(s.split())).strip(" .,"))
     for part in rest: out += part if re.split(r"\W", out)[-1] in PREFIXES else " " + part
-    return out
+    return re.sub(r"\ba/[I1|](?=\s)", "a/l", out)  # "anak lelaki", in which OCR often misreads the l
 
 
 def find_names(text):

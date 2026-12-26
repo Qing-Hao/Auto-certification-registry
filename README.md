@@ -7,7 +7,7 @@ Drop in a certificate or a resume, and the details are read out for you to check
 | Folder | What it holds |
 |---|---|
 | [`mockup/`](mockup/) | Clickable mockup with made-up data (`index.html`) and the design styles compared (`styles.html`) |
-| [`benchmark/`](benchmark/) | 66 made-up test files with answer keys, and the readers that were compared on them |
+| [`benchmark/`](benchmark/) | 96 made-up test files with answer keys, and the readers that were compared on them |
 
 ## The problem
 
@@ -27,14 +27,16 @@ flowchart TD
     G0 -- yes --> O[Free OCR turns the page into text]
     O --> G1{Gate 1: Jev and our cut-offs<br/>Is it a certification?}
     G1 -- clearly not --> B[Blocked, with the reason]
-    G1 -- clearly yes --> G2[Gate 2: our rules<br/>Find name, certification, provider, dates, ID]
-    G1 -- unsure --> P
-    G2 --> P[Gate 3: the person checks and corrects]
+    G1 -- clearly yes --> G2[Gate 2: our code lists the candidates<br/>Jev picks name, certification, dates, ID]
+    G1 -- unsure --> G3
+    G2 -- sure --> P[Gate 4: the person checks and corrects]
+    G2 -- unsure --> G3{Gate 3: small LLM<br/>Its values must be printed on the page}
+    G3 --> P
     P --> L[(Registry)]
     L -- SSE --> S[Every open page updates]
 ```
 
-Each step does the work it is best at. Judging what a document *is* goes to a classifier. Copying exact values goes to rules. Anything uncertain goes to a person.
+Each step does the work it is best at. Judging what a document *is*, and which value is which, goes to a classifier. Finding and copying exact values goes to code. Whatever is left uncertain goes to a small LLM and then to a person.
 
 ## Architecture decisions
 
@@ -127,41 +129,55 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 ## What the evidence says so far
 
-Three sets of made-up files were each read by five setups:
+Each setup was changed only between rounds. The fairest number is always the first run on files that nobody had tuned for.
 
-- **First set** (30 files): written together with the rules, so the rules score too well on it.
-- **Blind set** (16 files): written by a separate AI agent that was told not to look at the rules. It was then used while building "Jev picks", so it is only blind for the rules.
-- **Logo set** (20 files): written by another separate agent, with real provider logos. "Jev picks" was finished and saved before it was run on this set.
+### The final test
 
-| Setup | First set | Blind set | Logo set | Wrong files let in | Real ones blocked | US$ per 1,000 files |
+Thirty new made-up files were written by a separate AI agent that was told not to look at the readers. The readers were saved first and then run three times, unchanged. The table shows the first run.
+
+| Setup | Right outcome | Names | Dates and IDs | Real certificates wrongly blocked | Same result in all 3 runs | US$ per 1,000 files |
 |---|---|---|---|---|---|---|
-| Rules only | 30 of 30 | 3 of 16 | 4 of 20 | 0 | 4 | 0 |
-| Jev decides the type, rules find the details | 21 of 30 | 4 of 16 | 6 of 20 | 0 | 0 | 0.03 |
-| **Jev picks** (code lists candidates, Jev chooses) | 21 of 30 | 14 of 16 | 18 of 20 | 0 | 0 | 0.07 |
-| LLM only, small (`gpt-6-luna`) | 30 of 30 | 16 of 16 | 19 of 20 | 1 | 0 | 0.41 |
-| LLM only, larger (`gpt-6.1-terra`) | 30 of 30 | 16 of 16 | 20 of 20 | 0 | 0 | 3.80 |
+| OCR and rules only | 12 of 30 | 6 of 18 | 35 of 66 | 1 | 30 of 30 | 0 |
+| **The gates** (Jev picks, small LLM if unsure) | **27 of 30** | 17 of 18 | 66 of 66 | 0 | 27 of 30 | 0.12 |
+| LLM only, small (`gpt-6-luna`) | 29 of 30 | 18 of 18 | 66 of 66 | 0 | 21 of 30 | 0.42 |
+| LLM only, larger (`gpt-6.1-terra`) | 30 of 30 | 18 of 18 | 66 of 66 | 0 | 29 of 30 | 3.88 |
 
-The numbers are files with the right outcome in the first of several runs. Costs use measured tokens and list prices from December 2026. The OpenAI prices come from third-party lists.
+"Same result" also counts small differences, such as a warning that appears in only one run. Costs use measured tokens and list prices from December 2026. The OpenAI prices come from third-party lists.
 
-**A correction made along the way:** the LLM first scored 13 of 20 on the logo set. It was blocking real certificates because of their SPECIMEN stamp, and it had not been given the certification list that the other setups use. Its instructions were fixed after seeing that result, so its logo score is slightly favoured.
+**What the gates got wrong:**
 
-What this taught us:
+1. **The signer was taken for the holder.** Water had washed out the holder's name, and Jev was 98% sure about the only other name on the page. This is the most serious one, and it is not fixed yet.
+2. **A finished course was blocked** instead of going to a person. Fixed afterwards.
+3. **A staff spreadsheet of certifications** went to a person instead of being blocked. Harmless.
+4. **One name was read as "a/I" instead of "a/l".** Fixed afterwards.
 
-- **OCR is not the problem.** In the blind set, the correct name, certification, provider and ID were in the OCR text 53 times out of 55.
-- **Fixed wording rules do not carry over to new layouts.** They expect phrases such as "This certifies that". A page saying "Candidate" or "Congratulations to" defeats them.
-- **Letting Jev pick fixes most of that.** Every value still comes from the page. On the logo set it got every certification, provider, date and ID right, and 13 of 15 names.
-- **When "Jev picks" is wrong about the outcome, it asks a person.** It never blocked a real certificate or let a wrong file in. Its weak spots are cut-offs that are too strict, and two names with small mistakes that nobody was warned about.
-- **The LLM is more accurate and simpler, at about six times the price.** Even so, 1,000 files cost less than one US dollar with the small model. It needs the page image, so names and IDs leave the server.
-- **Most logos do not need to be recognised.** The certification list already says who awards what, so all 16 providers were found, including those shown only as a logo.
-- **Logos can be recognised for free when needed.** A local detector found the provider's symbol in all 12 logo-set files that show one, with no wrong matches. The test pages use the same published artwork it compares against, so real certificates may be harder. It has no Workato logo and is not connected to the readers yet.
-- **A perfect score on your own test files means little.** The first set alone would have led to the wrong decision.
+The one mistake of the small LLM was accepting a post about somebody else's certification.
+
+### How it got there
+
+| Round | What was learned | What changed |
+|---|---|---|
+| 1. Rules on their own test files: 30 of 30 | The files and the rules were written together, so the score meant little | A separate agent wrote blind files |
+| 2. Rules on 16 blind files: 3 of 16 | OCR had read 53 of 55 values correctly. The wording rules were the weak part | Code lists the candidates, and Jev picks |
+| 3. Jev picks on 20 new files with real logos: 18 of 20 | It never let a wrong file in, but it asked a person too often | Cut-offs, a question about news, and an LLM for unsure files |
+| 4. The gates on 30 new files: 27 of 30 | See above | Two small fixes, and one open problem |
+
+### What this taught us
+
+- **Fixed wording rules do not carry over to new layouts.** They expect phrases such as "This certifies that".
+- **A model that only picks is easy to check.** Every value comes from the page, and the LLM's values are accepted only if they are printed on the page too.
+- **But a sure answer can still be wrong.** The washed-out name shows why the person has to confirm, and why a high probability is not proof.
+- **Few files need the LLM.** Over all 96 test files, about one in ten was sent to it.
+- **The larger LLM is the most accurate, and simpler.** The gates cost about 30 times less, and most pages and IDs stay on our server. Names are still sent to Jev.
+- **Most logos do not need to be recognised.** The certification list already says who awards what. A free local detector finds the logo when the certification is not on the list, and shows it to the person as a hint.
 - **The certification list can repair names, but not IDs.** Look-alike letters in an ID (I, l, 1) are flagged for a person.
 - **Text stored inside a PDF cannot be trusted blindly.** Some test PDFs that looked fine gave back broken hyphens in their IDs.
 - **Single words are poor block rules.** Workato's certifications are titled "Certificate of Completion", so blocking "completion" would refuse them.
+- **Test mistakes happen too.** The LLM first looked worse than it was, because the SPECIMEN stamp on the test files made it block real ones.
 
 All files are made up. Real certificates may behave differently, and that test is still to come.
 
-**Proposed because of this:** "Jev picks" reads every file, and only the files it is unsure about go to the small LLM. The person still confirms everything.
+**Proposed next:** check every name against the staff list. A signer is normally not on it, so the washed-out name would have been caught. It would also repair small spelling mistakes.
 
 ## Open questions
 

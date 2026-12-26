@@ -7,15 +7,17 @@ Compares ways of reading certificates on the same files. The results are in the 
 | `rules` | Free OCR, then fixed rules | No |
 | `jev` | Free OCR, Jev decides what the document is, then fixed rules | OCR text to TypeSafe, without IDs, emails and phone numbers. Names are included |
 | `pick` | Free OCR, code lists every possible value, Jev picks the right ones | Same as `jev` |
+| `gated` | The whole pipeline: `pick` first, then `llm` only for unsure files, with its values checked against the page | As `pick`, plus page images of unsure files to OpenAI |
 | `llm` | One OpenAI model looks at the page and does everything | Page images to OpenAI |
 
-There are three sets of made-up files. Every person, ID and signature is invented, no provider artwork is copied, and every page says it is a test specimen.
+There are four sets of made-up files. Every person, ID and signature is invented, no provider artwork is copied, and every page says it is a test specimen.
 
 - **`samples/`** (30 files, answers in `answers.json`): written together with the rules, so the rules score too well on it.
 - **`samples-blind/`** (16 files, answers in `answers-blind.json`): written by a separate AI agent that was told not to look at the rules. It was used while building `pick`, so it is only blind for `rules` and `jev`.
 - **`samples-logo/`** (20 files, answers in `answers-logo.json`): written by another separate agent, with real provider logos on pages stamped SPECIMEN. This repo is public, so the files themselves are not in it. Create them with `python make_logos.py`, after installing `requirements-dev.txt`.
+- **`samples-fresh/`** (30 files, answers in `answers-fresh.json`): written by a separate agent for the final test. Also not in the repo. Create them with `python make_fresh.py`.
 
-Once rules or questions are changed because of a set, that set is no longer blind and a new one is needed.
+All four have now been used to improve something. Once rules or questions are changed because of a set, that set is no longer blind and a new one is needed.
 
 ## Running it
 
@@ -53,13 +55,15 @@ python run.py llm --folder samples-blind --answers answers-blind.json --runs 3
 
 Leave out `--folder` and `--answers` to use the first set. Each run prints the comparison and saves it in `results/`. Add `--only B01,B02` to try a few files first.
 
+Use `gated` in the same way for the whole pipeline.
+
 To compare another model, set `OPENAI_MODEL` in `.env` and add `--label some-name`, so its results are kept apart.
 
 Prices are set in `score.py` and models in `.env`. Check both before quoting a cost.
 
 ## Logo detection
 
-`reader/logo.py` finds provider logos on a page without any outside service. It is not connected to the setups yet. Download the reference logos once, after installing `requirements-dev.txt`:
+`reader/logo.py` finds provider logos on a page without any outside service. The `gated` setup uses it as a hint for the person when a certification is not on our list. Download the reference logos once before using `gated`:
 
 ```bash
 python -m reader.logo

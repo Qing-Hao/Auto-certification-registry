@@ -212,3 +212,7 @@ def test_resume_with_an_unsure_certification(jev_stub):
     jev_stub.picks, jev_stub.yes = dict(name_1="Shalini Devi"), dict(resume=.97, held_1=.97, held_2=.4)
     r = pick.Reader()(D(("Shalini Devi", "Certifications", "Dynatrace Associate, 2026", "Automation Pro I, 2027")), None)
     assert (r["outcome"], r["kind"], r["name"], [i["certification"] for i in r["items"]]) == ("help", "resume", "Shalini Devi", ["Dynatrace Associate"]) and "Automation Pro I" in r["reason"]
+
+
+def test_misread_malaysian_patronymic():
+    assert pick.tidy_name("Dinesh a/I Rajendran") == "Dinesh a/l Rajendran" and pick.tidy_name("KAVITA A/P RAJAN") == "KAVITA A/P RAJAN"
