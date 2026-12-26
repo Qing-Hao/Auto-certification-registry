@@ -3,7 +3,7 @@ import json, re
 
 FIELDS = ["name", "certification", "provider", "issued", "expires", "credential_id"]
 # US$ per million input and output tokens, from published lists in December 2026. Check them before quoting a cost.
-PRICES = {"jev": (0.042, 0), "gpt-6-luna": (0.10, 0.50), "gpt-6.1-terra": (1, 5)}
+PRICES = {"jev": (0.042, 0), "gpt-6-luna": (0.10, 0.50), "gpt-6.1-terra": (1, 5), "gpt-6.2-sol": (2, 10)}
 WARNED = {"credential_id": {"check_id", "hidden_text_differs"}, "issued": {"ambiguous_date", "dates_out_of_order"}, "expires": {"ambiguous_date", "confirm_expiry", "dates_out_of_order"}}
 
 
