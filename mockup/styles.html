@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four tech styles compared</title>
+<meta name="claude:search" content="A side-by-side style guide showing one certification registry screen drawn in four technology-flavoured design styles: technical datasheet, Swiss, hardware panel and quiet software tool. Each has a short plain-language lesson on how to recognise it, where it comes from and its risk. Also known as design directions, a style tile comparison or moodboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151617);--ink:light-dark(#151617,#f0f0ee);--soft:light-dark(#55585a,#b0b3b4);--rule:light-dark(#d4d6d6,#3a3d3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1180px;margin-inline:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.03em;max-width:18ch}
+.top{padding-block:clamp(28px,5vw,60px) 28px}.top p{max-width:66ch;margin-top:16px;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:18px}.links a{color:inherit;padding:10px 0;font-weight:500}
+a:focus-visible{outline:3px solid #1f5eff;outline-offset:3px}
+section{padding-block:36px;border-top:1px solid var(--rule)}
+section h2{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.say{max-width:66ch;margin:10px 0 22px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px;margin-top:20px;font-size:16px}.how b{display:block}.how p{color:var(--soft)}
+.tells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px;margin-top:18px;padding:0;list-style:none}.tells li{padding:11px 0;border-top:1px solid var(--rule)}.tells span{display:block;color:var(--soft);font-size:16px}
+footer{padding-block:20px 40px;color:var(--soft);font-size:14px}
+
+/* shared skeleton */
+.box{container-type:inline-size}
+.app{color-scheme:light;font-size:15px;line-height:1.4;overflow:hidden}
+.app h3{font-size:inherit;font-weight:inherit}
+.hd{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.hd b{margin-right:auto}
+.bd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ex{grid-column:1/-1}
+.dz{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;min-height:210px}
+.dz i{font-style:normal}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr)}
+.rw{display:grid;grid-template-columns:5.5em 9em minmax(0,1fr) 7em 7em;gap:4px 16px;align-items:center}
+.br{height:6px}.br u{display:block;height:100%}
+@container (max-width:640px){.bd{grid-template-columns:minmax(0,1fr)}.rw{grid-template-columns:5em minmax(0,1fr)}.rw>:nth-child(n+3){grid-column:2}.app .rd{border-left:0!important}}
+
+/* 1 datasheet */
+.ds{background:#f7f8f8;color:#14181b;font-family:"IBM Plex Sans",sans-serif;border:1px solid #14181b}
+.ds .hd{padding:12px 16px;border-bottom:1px solid #14181b}.ds .hd b{font-weight:600}.ds .on{background:#14181b;color:#fff;padding:4px 10px}
+.ds .dz{padding:18px;background:linear-gradient(#0b4fd610 1px,#0000 1px) 0 0/100% 18px,linear-gradient(90deg,#0b4fd610 1px,#0000 1px) 0 0/18px 100%,#fff;position:relative}
+.ds .dz::before{content:"";position:absolute;inset:12px;pointer-events:none;--c:#0b4fd6;background:linear-gradient(var(--c),var(--c)) 0 0/18px 2px,linear-gradient(var(--c),var(--c)) 0 0/2px 18px,linear-gradient(var(--c),var(--c)) 100% 0/18px 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px 18px,linear-gradient(var(--c),var(--c)) 0 100%/18px 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px 18px,linear-gradient(var(--c),var(--c)) 100% 100%/18px 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px 18px;background-repeat:no-repeat}
+.ds .dz{padding:30px}.ds .dz strong{font-size:26px;font-weight:600;letter-spacing:-.01em}.ds .dz i{background:#0b4fd6;color:#fff;padding:9px 16px;font-weight:500}
+.ds .rd{border-left:1px solid #14181b}.ds h3{padding:9px 16px;font-weight:600;border-bottom:1px solid #14181b;background:#e6e9ea}
+.ds .kv{padding:8px 16px;border-bottom:1px solid #c9cfd1}.ds .kv span:last-child,.ds .rw .d,.ds .rw .t{font-family:"IBM Plex Mono",monospace;font-size:14px}.ds .kv span:first-child{color:#4c565b}
+.ds .ex{border-top:1px solid #14181b}.ds .rw{padding:9px 16px;border-bottom:1px solid #c9cfd1}.ds .rw:last-child{border:0}.ds .d{font-weight:600}.ds .hot .d{color:#c02313}
+.ds .br{border:1px solid #14181b;height:9px}.ds .br u{background:#14181b}.ds .hot .br u{background:#c02313}
+
+/* 2 swiss */
+.sw{background:#fff;color:#000;font-family:Inter,Helvetica,Arial,sans-serif;border:1px solid #d4d6d6}
+.sw .hd{padding:20px 24px;font-weight:700}.sw .hd span{font-weight:500}.sw .on{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.sw .dz{background:#e4002b;color:#fff;padding:24px;min-height:270px}.sw .dz strong{font-size:clamp(34px,7cqw,58px);font-weight:800;line-height:.95;letter-spacing:-.045em}.sw .dz i{font-weight:700;border-bottom:3px solid #fff;padding:4px 0}
+.sw .rd{padding:24px}.sw h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}.sw .kv{padding:8px 0}.sw .kv span:last-child{font-weight:700}
+.sw .ex{padding:24px}.sw .rw{padding:12px 0;border-top:3px solid #000}.sw .d{white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1}.sw .hot .d{color:#e4002b}.sw .rw .n{font-weight:700}.sw .br{height:10px}.sw .br u{background:#000}.sw .hot .br u{background:#e4002b}
+
+/* 3 hardware */
+.hw{background:#d9dad5;color:#1e1f1d;font-family:Archivo,sans-serif;border-radius:14px;padding:14px;box-shadow:inset 0 1px #fff,inset 0 -3px #b3b4ae,0 8px 20px #0003}
+.hw .hd{padding:4px 8px 14px;font-weight:600}.hw .hd span{background:#ecede9;border-radius:6px;padding:7px 12px;box-shadow:0 2px #a9aaa4;font-weight:500}.hw .hd .on{background:#f05a1a;color:#1e0d04;box-shadow:0 2px #ad3b09}
+.hw .bd{gap:12px}.hw .dz{background:#c6c7c1;border-radius:8px;padding:20px;box-shadow:inset 0 3px 7px #0000002e}.hw .dz::before{content:"";width:100%;height:10px;border-radius:5px;background:#1e1f1d;margin-bottom:auto;box-shadow:0 1px #fff}
+.hw .dz strong{font-size:23px;font-weight:600}.hw .dz i{background:#f05a1a;color:#1e0d04;border-radius:6px;padding:9px 16px;font-weight:600;box-shadow:0 3px #ad3b09}
+.hw .rd{background:#23251f;color:#e9ecd9;border-radius:8px;padding:16px 18px}.hw .rd h3{color:#ff9259;font-weight:600;margin-bottom:8px}.hw .kv{padding:6px 0}.hw .kv span:first-child{color:#b3b7a3}
+.hw .ex{background:#ecede9;border-radius:8px;padding:14px 18px}.hw .ex h3{font-weight:600;margin-bottom:6px}.hw .rw{padding:9px 0;border-top:1px solid #c6c7c1}.hw .d{font-weight:700;font-size:18px}.hw .hot .d{color:#b23b06}
+.hw .br{height:12px}.hw .br u{background:repeating-linear-gradient(90deg,#1e1f1d 0 6px,#0000 6px 9px)}.hw .hot .br u{background:repeating-linear-gradient(90deg,#f05a1a 0 6px,#0000 6px 9px)}
+
+/* 4 quiet tool */
+.qt{background:#fcfcfc;color:#1a1a1a;font-family:Geist,Inter,sans-serif;border:1px solid #e0e0e0;border-radius:10px;font-size:14px}
+.qt .hd{padding:10px 16px;border-bottom:1px solid #e8e8e8}.qt .hd b{font-weight:600}.qt .hd span{color:#5e5e5e;padding:4px 10px}.qt .hd .on{background:#ededed;color:#1a1a1a;border-radius:6px}
+.qt .bd{gap:16px;padding:16px}.qt .dz{border:1px dashed #a5a5a5;border-radius:8px;align-items:center;justify-content:center;text-align:center;background:#fff}.qt .dz strong{font-size:18px;font-weight:600}.qt .dz small{color:#5e5e5e}.qt .dz i{background:#1a1a1a;color:#fff;border-radius:6px;padding:7px 14px;font-weight:500}
+.qt .rd,.qt .ex{border:1px solid #e0e0e0;border-radius:8px;background:#fff}.qt h3{padding:10px 14px;font-weight:600;border-bottom:1px solid #e8e8e8}.qt .kv{padding:7px 14px}.qt .kv span:first-child,.qt .rw .c,.qt .rw .t{color:#5e5e5e}
+.qt .rw{padding:9px 14px;border-bottom:1px solid #f0f0f0}.qt .n{font-weight:500}.qt .hot .d{color:#b42318;font-weight:500}.qt .br{background:#ededed;border-radius:3px;height:4px}.qt .br u{background:#6f6f6f;border-radius:3px}.qt .hot .br u{background:#d92d20}
+.app small{font-size:14px}
+@media(max-width:760px){.how,.tells{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="w">
+<div class="top"><h1>One screen, four ways to look like tech</h1>
+<p>Each picture below has the same words and the same parts. Only the style changes, so compare how each one feels. The people and records are made up.</p>
+<nav class="links" id="links" aria-label="Styles"></nav></div>
+<div id="out"></div>
+<section><h2>What makes a page feel like AI</h2>
+<ul class="tells">
+<li><b>Purple or blue glow</b><span>Soft gradients and blurred lights behind everything. Use flat, solid colour.</span></li>
+<li><b>Sparkle icons and “AI” in every label</b><span>Say what is happening instead: “Reading your file”, not “The AI is reading your page”.</span></li>
+<li><b>Everything in soft rounded cards</b><span>Use lines, columns and alignment to group things.</span></li>
+<li><b>Big slogans, little information</b><span>Show real names, dates and numbers. Real detail is what makes a tool feel built by people who use it.</span></li>
+</ul></section>
+<footer>Pictures only: the buttons here don’t do anything.</footer>
+</main>
+<script>
+{
+const S=[
+['ds','Technical datasheet','My pick for your registry. It borrows from the spec sheets that come with machine parts and electronics: thin lines, exact columns, and code-style numbers.',
+ 'Thin black lines, no shadows, one blue, and numbers in a typewriter-style font so they line up.','Lists full of dates, IDs and names, which is exactly what you have.','It can feel dry. The file-scanning animation adds the life.'],
+['sw','Swiss','A poster and signage style from 1950s Switzerland, still used for railways and airports. Huge plain letters, a strict grid, and one loud colour.',
+ 'Black, white and one strong red. Very big text next to very small text.','Being understood from across the room. Expiry numbers are hard to miss.','It is bold and graphic, so it feels more like a brand than a machine.'],
+['hw','Hardware panel','It looks like a real device, such as a synthesiser or an old Braun radio: a grey case, keys you want to press, and a small dark display.',
+ 'Warm grey, one orange, buttons with an edge, and a slot or screen set into the surface.','A memorable drop page. Feeding a file into a slot makes sense straight away.','It takes the most work to build, and long lists can start to look heavy.'],
+['qt','Quiet software tool','The look of modern developer products such as Linear, Vercel and GitHub. Almost no colour, small neat text, and everything stays out of your way.',
+ 'White and grey, thin borders, small rounded corners, colour only for warnings.','Daily use. It is the easiest to build and extend.','Many new products look like this, so it is the closest of the four to a generic AI-made page.']];
+const kv=[['Name','Priya Nair'],['Certification','AWS Solutions Architect – Associate'],['Provider','Amazon Web Services'],['Expires','20 Dec 2029'],['Credential ID','AWS-93852']];
+const ex=[[12,'Priya Nair','Azure Administrator (AZ-104)','7 Jan 2027'],[27,'Marcus Lee','CISSP','22 Jan 2027'],[46,'Siti Zulaikha','CCNA','10 Feb 2027'],[71,'Hafiz Osman','AWS Solutions Architect – Associate','7 Mar 2027']];
+const app=k=>`<div class="box"><div class="app ${k}"><div class="hd"><b>Certification registry</b><span class="on">Drop files</span><span>Certifications</span></div><div class="bd"><div class="dz"><strong>Drop certificates here</strong><small>PDF, PNG or JPEG</small><i>Choose files</i></div><div class="rd"><h3>Read from your file</h3>${kv.map(r=>`<div class="kv"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div><div class="ex"><h3>Expiring soon</h3>${ex.map(r=>`<div class="rw ${r[0]<=30?'hot':''}"><span class="d">${r[0]} days</span><span class="n">${r[1]}</span><span class="c">${r[2]}</span><span class="t">${r[3]}</span><span class="br"><u style="width:${r[0]/90*100}%"></u></span></div>`).join('')}</div></div></div></div>`;
+document.getElementById('links').innerHTML=S.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join('');
+document.getElementById('out').innerHTML=S.map(s=>`<section id="${s[0]}"><h2>${s[1]}</h2><p class="say">${s[2]}</p>${app(s[0])}<div class="how"><div><b>How to recognise it</b><p>${s[3]}</p></div><div><b>Good for</b><p>${s[4]}</p></div><div><b>Watch out for</b><p>${s[5]}</p></div></div></section>`).join('');
+}
+</script>
+</body>
+</html>
