@@ -153,6 +153,7 @@ What this taught us:
 - **When "Jev picks" is wrong about the outcome, it asks a person.** It never blocked a real certificate or let a wrong file in. Its weak spots are cut-offs that are too strict, and two names with small mistakes that nobody was warned about.
 - **The LLM is more accurate and simpler, at about six times the price.** Even so, 1,000 files cost less than one US dollar with the small model. It needs the page image, so names and IDs leave the server.
 - **Most logos do not need to be recognised.** The certification list already says who awards what, so all 16 providers were found, including those shown only as a logo.
+- **Logos can be recognised for free when needed.** A local detector found the provider's symbol in all 12 logo-set files that show one, with no wrong matches. The test pages use the same published artwork it compares against, so real certificates may be harder. It has no Workato logo and is not connected to the readers yet.
 - **A perfect score on your own test files means little.** The first set alone would have led to the wrong decision.
 - **The certification list can repair names, but not IDs.** Look-alike letters in an ID (I, l, 1) are flagged for a person.
 - **Text stored inside a PDF cannot be trusted blindly.** Some test PDFs that looked fine gave back broken hyphens in their IDs.

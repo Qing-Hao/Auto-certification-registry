@@ -57,6 +57,16 @@ To compare another model, set `OPENAI_MODEL` in `.env` and add `--label some-nam
 
 Prices are set in `score.py` and models in `.env`. Check both before quoting a cost.
 
+## Logo detection
+
+`reader/logo.py` finds provider logos on a page without any outside service. It is not connected to the setups yet. Download the reference logos once, after installing `requirements-dev.txt`:
+
+```bash
+python -m reader.logo
+```
+
+They are kept in `.cache/`, not in this public repo. Workato is not covered, and the current Red Hat logo is probably missed.
+
 ## What to review
 
 The Jev questions and cut-offs are in [`reader/jev_questions.json`](reader/jev_questions.json) and [`reader/pick_questions.json`](reader/pick_questions.json). They are a draft, and the cut-offs are starting guesses.
