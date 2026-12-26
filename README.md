@@ -31,6 +31,7 @@ flowchart TD
     G1 -- unsure --> G3
     G2 -- sure --> P[Gate 4: the person checks and corrects]
     G2 -- unsure --> G3{Gate 3: small LLM<br/>Its values must be printed on the page}
+    G3 -- Jev and the LLM both doubt it --> B
     G3 --> P
     P --> L[(Registry)]
     L -- SSE --> S[Every open page updates]
@@ -137,7 +138,7 @@ Thirty new made-up files were written by a separate AI agent that was told not t
 
 | Setup | Right outcome | Names | Dates and IDs | Real certificates wrongly blocked | Same result in all 3 runs | US$ per 1,000 files |
 |---|---|---|---|---|---|---|
-| OCR and rules only | 12 of 30 | 6 of 18 | 35 of 66 | 1 | 30 of 30 | 0 |
+| OCR and rules only | 12 of 30 | 6 of 18 | 35 of 66 | 0 | 30 of 30 | 0 |
 | **The gates** (Jev picks, small LLM if unsure) | **27 of 30** | 17 of 18 | 66 of 66 | 0 | 27 of 30 | 0.12 |
 | LLM only, small (`gpt-6-luna`) | 29 of 30 | 18 of 18 | 66 of 66 | 0 | 21 of 30 | 0.42 |
 | LLM only, larger (`gpt-6.1-terra`) | 30 of 30 | 18 of 18 | 66 of 66 | 0 | 29 of 30 | 3.88 |
