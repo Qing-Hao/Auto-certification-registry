@@ -1,10 +1,12 @@
 import { $, api, byAlphabet, data, daysLeft, esc, fmt, label, onLive } from './shared.js';
 
-const SOON = 90, URGENT = 30, FEW = 4;
-let cat = '', view = 'cert', certs = [];
-const all = new Set();  // which of the lists at the top are shown in full
+// The page keeps its size however long the list gets: a few rows at the top, a page of lines below, a few names on a line.
+const SOON = 90, URGENT = 30, FEW = 4, PAGE = 15, NAMES = 6, MONTH = 5;
+let cat = '', view = 'cert', certs = [], lines = PAGE;
+const wide = new Set();  // people and months that are shown in full
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`, days = n => plural(n, 'day', 'days');
 const due = h => h.expires && daysLeft(h.expires) <= SOON;
+const toRenew = () => data.held.filter(due).sort((a, b) => a.expires < b.expires ? -1 : 1);
 
 export async function loadRegistry() {
   try { Object.assign(data, await api('registry')); } catch { return; }  // the next live message tries again
@@ -28,22 +30,25 @@ function problemWith(h, ago = 'Expired ') {
 const title = h => esc(h.certification) + (certs.some(c => c.key !== h.key && label(c.name) === label(h.certification)) ? ` <small>${esc(h.provider)}</small>` : '');
 
 // ---------- the answers at the top
-function group(id, name, list) {  // the first few, then a button for the rest
+const dueRow = h => `<li><button data-h="${h.id}">${problemWith(h, '')}<b>${esc(h.person)}</b><span class="ti">${title(h)}</span><time>${fmt(h.expires)}</time></button></li>`;
+const missingRow = h => `<li><button data-h="${h.id}"><b>${esc(h.person)}</b><span class="ti">${title(h)}</span></button></li>`;
+function group(to, name, list, row) {  // the first few, then a button that opens the whole list further down
   if (!list.length) return '';
-  const rows = list.length <= FEW || all.has(id) ? list : list.slice(0, FEW - 1);
-  return `${name ? `<h2>${name} <b>${list.length}</b></h2>` : ''}<ul>${rows.map(h => `<li><button data-h="${h.id}">${id === 'missing' ? '' : problemWith(h, '')}<b>${esc(h.person)}</b><span class="ti">${title(h)}</span>${id === 'missing' ? '' : `<time>${fmt(h.expires)}</time>`}</button></li>`).join('')}${rows.length < list.length || list.length > FEW ? `<li><button class="more" data-all="${id}" aria-expanded="${all.has(id)}">${all.has(id) ? 'Show fewer' : `Show all ${list.length}`}</button></li>` : ''}</ul>`;
+  const few = list.length <= FEW ? list : list.slice(0, FEW - 1);
+  return `${name ? `<h2>${name} <b>${list.length}</b></h2>` : ''}<ul>${few.map(row).join('')}${few.length < list.length ? `<li><button class="more" data-to="${to}">See all ${list.length}</button></li>` : ''}</ul>`;
 }
 
 function paint() {
   $('empty').hidden = data.held.length > 0; $('full').hidden = !data.held.length;
-  const list = data.held.filter(due).sort((a, b) => a.expires < b.expires ? -1 : 1), late = list.filter(h => daysLeft(h.expires) < 0).reverse(), soon = list.filter(h => !late.includes(h)), missing = data.held.filter(h => !h.proof);
+  const list = toRenew(), late = list.filter(h => daysLeft(h.expires) < 0).reverse(), soon = list.filter(h => !late.includes(h)), missing = data.held.filter(h => !h.proof);
   $('say').textContent = list.length ? plural(list.length, 'certificate needs', 'certificates need') + ' renewing' : 'Nothing needs renewing';
   // With both kinds, each gets its own heading. One kind only needs this sentence.
   const both = late.length && soon.length;
   $('why').textContent = both ? '' : late.length ? `${late.length === 1 ? 'It has' : 'They have'} expired.` : `${!soon.length ? 'Nothing expires' : soon.length === 1 ? 'It expires' : 'They expire'} in the next ${SOON} days.`;
-  $('due').innerHTML = group('late', both && 'Expired', late) + group('soon', both && `Expires in the next ${SOON} days`, soon);
+  $('due').innerHTML = group('late', both && 'Expired', late, dueRow) + group('soon', both && `Expires in the next ${SOON} days`, soon, dueRow);
   $('say2').textContent = plural(missing.length, 'certificate is', 'certificates are') + ' missing';
-  $('missing').innerHTML = group('missing', '', missing); $('first').classList.toggle('two', missing.length > 0);
+  $('missing').innerHTML = group('missing', '', missing, missingRow); $('first').classList.toggle('two', missing.length > 0);
+  for (const [v, n] of [['renew', list.length], ['missing', missing.length]]) { const b = $('views').querySelector(`[data-v=${v}]`); b.hidden = !n; b.querySelector('i').textContent = n; if (!n && view === v) view = 'cert'; }
   $('nb').textContent = `${list.length} to renew`; $('nb').hidden = !list.length;
   const people = [...new Set(data.held.map(h => h.person))].sort(byAlphabet);
   $('sum').textContent = `${plural(people.length, 'person', 'people')}, ${plural(certs.length, 'certification', 'certifications')}`;
@@ -55,22 +60,38 @@ function paint() {
   filter();
 }
 
-// ---------- what the team has: one line for each certification, or for each person
+// ---------- what the team has: one line for each certification or person, or everything to renew or missing
 const item = (h, name) => [name, problemWith(h), !h.proof && '<small>No certificate yet</small>'].filter(Boolean).join('\u2002');  // only problems are marked
-const certLine = c => `<li><button data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="pr">${esc(c.provider)}</span><span class="num">${c.held.length}<i> ${c.held.length === 1 ? 'person' : 'people'}</i></span><span class="items">${c.held.map(h => `<span>${item(h, esc(h.person))}</span>`).join('')}</span></button></li>`;
-const personLine = (who, held) => `<li><h3>${esc(who)}</h3><div class="items">${held.map(h => `<button data-h="${h.id}"><span>${item(h, title(h))}</span></button>`).join('')}</div></li>`;
+// When not everything fits on a line, what needs attention goes first. The views To renew and Missing have all of it.
+const worst = h => due(h) ? daysLeft(h.expires) : h.proof ? Infinity : SOON + 1;
+const fit = (held, all) => all || held.length <= NAMES ? held : [...held].sort((a, b) => worst(a) - worst(b) || 0).slice(0, NAMES - 1);
+const certLine = c => { const few = fit(c.held); return `<li><button data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="pr">${esc(c.provider)}</span><span class="num">${c.held.length}<i> ${c.held.length === 1 ? 'person' : 'people'}</i></span><span class="items">${few.map(h => `<span>${item(h, esc(h.person))}</span>`).join('')}${few.length < c.held.length ? `<span class="rest">and ${c.held.length - few.length} more</span>` : ''}</span></button></li>`; };
+const personLine = (who, held) => { const few = fit(held, wide.has('p' + who)); return `<li><h3>${esc(who)}</h3><div class="items">${few.map(h => `<button data-h="${h.id}"><span>${item(h, title(h))}</span></button>`).join('')}${held.length > NAMES ? `<button data-wide="p${esc(who)}" aria-expanded="${wide.has('p' + who)}"><span class="rest">${wide.has('p' + who) ? 'Show fewer' : `and ${held.length - few.length} more`}</span></button>` : ''}</div></li>`; };
+const month = h => daysLeft(h.expires) < 0 ? 'Expired' : new Date(h.expires + 'T00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+function monthOf(m, list) {  // every month shows its first few, so a long one never hides the next
+  const all = wide.has('m' + m), rows = all || list.length <= MONTH ? list : list.slice(0, MONTH - 1);
+  return `<h3 class="mon">${m} <b>${list.length}</b></h3><ul>${rows.map(dueRow).join('')}${list.length > MONTH ? `<li><button class="more" data-wide="m${m}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${list.length}`}</button></li>` : ''}</ul>`;
+}
 
 function filter() {
   const q = $('q').value.trim().toLowerCase(), about = c => `${c.name} ${c.provider}`.toLowerCase().includes(q), person = h => h.person.toLowerCase().includes(q);
-  const shown = certs.filter(c => (!cat || c.category === cat) && (about(c) || c.held.some(person)));
+  const shown = certs.filter(c => (!cat || c.category === cat) && (about(c) || c.held.some(person))), held = shown.flatMap(c => c.held.filter(h => person(h) || about(c)));
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === view);
+  let head = [], all, html;
+  if (view === 'cert') { head = ['Certification', 'Provider', 'People', 'Who has it']; all = shown; html = l => `<ul>${l.map(certLine).join('')}</ul>`; }
+  else if (view === 'who') {
+    const people = Map.groupBy(held, h => h.person);
+    head = ['Person', 'Certifications']; all = [...people.keys()].sort(byAlphabet); html = l => `<ul>${l.map(who => personLine(who, people.get(who))).join('')}</ul>`;
+  } else if (view === 'renew') {  // by month, to plan ahead
+    const mine = new Set(held), months = Map.groupBy(toRenew().filter(h => mine.has(h)), month);
+    months.get('Expired')?.reverse(); all = [...months.keys()]; html = l => l.map(m => monthOf(m, months.get(m))).join('');
+  } else { all = held.filter(h => !h.proof).sort((a, b) => byAlphabet(a.person, b.person)); html = l => `<ul>${l.map(missingRow).join('')}</ul>`; }
   $('groups').className = 'by' + view;
-  if (!shown.length) return void ($('groups').innerHTML = '<p class="none">Nothing matches. Try another word or category.</p>');
-  const held = Map.groupBy(shown.flatMap(c => c.held.filter(h => person(h) || about(c))), h => h.person);
-  const [head, lines] = view === 'cert' ? [['Certification', 'Provider', 'People', 'Who has it'], shown.map(certLine)]
-    : [['Person', 'Certifications'], [...held.keys()].sort(byAlphabet).map(who => personLine(who, held.get(who)))];
-  $('groups').innerHTML = `<div class="cols" aria-hidden="true">${head.map(n => `<span>${n}</span>`).join('')}</div><ul>${lines.join('')}</ul>`;
+  if (!all.length) return void ($('groups').innerHTML = '<p class="none">Nothing matches. Try another word or category.</p>');
+  const left = all.length - lines;
+  $('groups').innerHTML = `${head.length ? `<div class="cols" aria-hidden="true">${head.map(n => `<span>${n}</span>`).join('')}</div>` : ''}${html(all.slice(0, lines))}${left > 0 ? `<p class="paged"><span>${lines} of ${all.length} shown</span><button class="more" id="next">Show ${Math.min(PAGE, left)} more</button></p>` : ''}`;
 }
+const restart = () => { lines = PAGE; filter(); };  // a new question starts at the top again
 
 // ---------- the details of one certification, and editing them
 const problem = '<div role="alert"><p class="e" id="ed-e"></p></div>';
@@ -129,10 +150,18 @@ async function change(call, next, say) {
 
 export function startList() {
   $('list').addEventListener('click', e => {
-    const b = e.target.closest('button'), id = b?.dataset.all, h = data.held.find(x => x.id === +b?.dataset.h); if (!b) return;
+    const b = e.target.closest('button'), h = data.held.find(x => x.id === +b?.dataset.h); if (!b) return;
     if (h || b.dataset.c) { first = h?.id; open(certs.find(c => c.key === (h?.key ?? b.dataset.c))); }
-    if (b.dataset.v) { view = b.dataset.v; filter(); }
-    if (id) { all.has(id) ? all.delete(id) : all.add(id); paint(); $('first').querySelector(`[data-all=${id}]`).focus(); }
+    if (b.dataset.v) { view = b.dataset.v; restart(); }
+    if (b.dataset.to) {  // from the top to the whole list, which starts unfiltered
+      const to = b.dataset.to; view = to === 'missing' ? to : 'renew'; cat = $('cat').value = ''; $('q').value = '';
+      if (view === 'renew') for (const m of new Set(toRenew().map(month))) if ((m === 'Expired') === (to === 'late')) wide.add('m' + m); else wide.delete('m' + m);
+      restart();
+      const next = to === 'soon' && [...$('groups').querySelectorAll('.mon')].find(x => !x.textContent.startsWith('Expired'));
+      (next || $('team')).scrollIntoView(); $('views').querySelector(`[data-v=${view}]`).focus({ preventScroll: true });
+    }
+    if (b.id === 'next') { const from = lines; lines += PAGE; filter(); $('groups').querySelectorAll('ul > li')[from]?.querySelector('button').focus(); }
+    if (b.dataset.wide) { const w = b.dataset.wide; wide.has(w) ? wide.delete(w) : wide.add(w); filter(); [...$('groups').querySelectorAll('[data-wide]')].find(x => x.dataset.wide === w)?.focus(); }
   });
   $('dlg').addEventListener('click', e => {
     const b = e.target.closest('button'), c = certs.find(x => x.key === shown);
@@ -148,6 +177,6 @@ export function startList() {
     if (e.target.id === 'ed-never') { $('ed-expires').disabled = e.target.checked; if (e.target.checked) $('ed-expires').value = ''; }
     if (['ed-name', 'ed-provider'].includes(e.target.id)) sayJoin();
   });
-  $('q').addEventListener('input', filter); $('cat').addEventListener('change', () => { cat = $('cat').value; filter(); });
+  $('q').addEventListener('input', restart); $('cat').addEventListener('change', () => { cat = $('cat').value; restart(); });
   onLive(m => { if (m.type === 'registry' || m.type === 'hello') loadRegistry(); });
 }
