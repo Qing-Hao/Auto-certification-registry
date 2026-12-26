@@ -2,12 +2,12 @@
 
 Drop in a certificate or a resume, and the details are read out for you to check. The team then sees who holds which certification, and who needs to renew soon.
 
-**Status:** design stage. The clickable mockup and the reading test exist. The Jev and LLM parts of the test have not been run yet, and the server is not built.
+**Status:** design stage. The clickable mockup exists, and the ways of reading files have been tested on made-up files. The server is not built yet.
 
 | Folder | What it holds |
 |---|---|
 | [`mockup/`](mockup/) | Clickable mockup with made-up data (`index.html`) and the design styles compared (`styles.html`) |
-| [`benchmark/`](benchmark/) | 46 made-up test files with answer keys, and three readers to compare: rules only, Jev then rules, and LLM only |
+| [`benchmark/`](benchmark/) | 66 made-up test files with answer keys, and the readers that were compared on them |
 
 ## The problem
 
@@ -56,13 +56,13 @@ Each step does the work it is best at. Judging what a document *is* goes to a cl
 
 **Trade-off:** more parts to build and test than a single model call.
 
-### 2. Use Jev for the "is it a certification?" gate (decided, not yet tested)
+### 2. Use Jev for the "is it a certification?" gate (decided, tested on made-up files)
 
 **Decision:** Jev, a classification model from TypeSafe AI, answers a few yes/no questions about the OCR text. Our code turns the answers into pass, block or ask a person.
 
 **Why:** it picks from answers we define and cannot write text, so it has nothing to make up. It gives a probability for each answer, which we can set cut-offs on. Its [listed price](https://typesafe.ai/pricing) is very low.
 
-| Option for this gate | Estimated cost per 1,000 files |
+| Option for this gate | Cost per 1,000 files, estimated before testing |
 |---|---|
 | Jev | about US$0.05 |
 | Claude Haiku 5.5 | about US$0.30 |
@@ -73,13 +73,15 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 **Trade-off:** it is an outside service, and poor OCR leads to a poor answer. How long it keeps data must be checked before real certificates are sent.
 
-### 3. Extract the details with OCR and rules (decided, under review after the blind test)
+### 3. Extract the details with OCR and rules (changed after testing)
 
 **Decision:** free OCR reads the page on our own server. Our rules then find each value, with help from a list of known certifications.
 
 **Why:** there is no fee per page, and each value can keep its position on the page, the original text and the rule that found it.
 
-**Trade-off:** new certifications are not recognised until they join the list, and rules need upkeep as providers change their layouts.
+**What testing changed:** rules that look for fixed wording failed on new layouts. Now our code only lists every possible name, date and ID on the page, and Jev picks which one is which. The value is still copied from the page.
+
+**Trade-off:** new certifications are not recognised until they join the list, so a person has to fill them in.
 
 ### 4. A person confirms, and "unsure" is never "blocked" (decided)
 
@@ -125,43 +127,40 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 ## What the evidence says so far
 
-Two sets of made-up files were read with free OCR and rules only. The first set was written together with the rules. The second, the blind set, was written by a separate AI agent that was told not to look at the rules. The rules were saved before it arrived and run on it once, unchanged.
+Three sets of made-up files were each read by five setups:
 
-| Rules only | First set (30 files) | Blind set (16 files) |
-|---|---|---|
-| Right outcome (read, needs help, block) | 30 | 3 |
-| Names found | 23 of 23 | 3 of 12 |
-| Certifications right | 27 of 27 | 14 of 18 |
-| Issue dates right | 27 of 27 | 7 of 15 |
-| Expiry dates right | 27 of 27 | 10 of 15 |
-| IDs right | 25 of 27 | 10 of 15 |
-| Certificates or resumes wrongly blocked | 0 | 1 |
-| Non-certifications let in as read | 0 | 0 |
+- **First set** (30 files): written together with the rules, so the rules score too well on it.
+- **Blind set** (16 files): written by a separate AI agent that was told not to look at the rules. It was then used while building "Jev picks", so it is only blind for the rules.
+- **Logo set** (20 files): written by another separate agent, with real provider logos. "Jev picks" was finished and saved before it was run on this set.
+
+| Setup | First set | Blind set | Logo set | Wrong files let in | Real ones blocked | US$ per 1,000 files |
+|---|---|---|---|---|---|---|
+| Rules only | 30 of 30 | 3 of 16 | 4 of 20 | 0 | 4 | 0 |
+| Jev decides the type, rules find the details | 21 of 30 | 4 of 16 | 6 of 20 | 0 | 0 | 0.03 |
+| **Jev picks** (code lists candidates, Jev chooses) | 21 of 30 | 14 of 16 | 18 of 20 | 0 | 0 | 0.07 |
+| LLM only, small (`gpt-6-luna`) | 30 of 30 | 16 of 16 | 19 of 20 | 1 | 0 | 0.41 |
+| LLM only, larger (`gpt-6.1-terra`) | 30 of 30 | 16 of 16 | 20 of 20 | 0 | 0 | 3.80 |
+
+The numbers are files with the right outcome in the first of several runs. Costs use measured tokens and list prices from December 2026. The OpenAI prices come from third-party lists.
+
+**A correction made along the way:** the LLM first scored 13 of 20 on the logo set. It was blocking real certificates because of their SPECIMEN stamp, and it had not been given the certification list that the other setups use. Its instructions were fixed after seeing that result, so its logo score is slightly favoured.
 
 What this taught us:
 
-- **OCR is not the problem.** In the blind set, the correct name, certification, provider and ID were in the OCR text 53 times out of 55. The other two were one page where text from two columns got mixed.
+- **OCR is not the problem.** In the blind set, the correct name, certification, provider and ID were in the OCR text 53 times out of 55.
 - **Fixed wording rules do not carry over to new layouts.** They expect phrases such as "This certifies that". A page saying "Candidate" or "Congratulations to" defeats them.
-- **They mostly fail safely.** Unfamiliar pages went to a person instead of being accepted with wrong values. The exceptions were two resumes, where certifications still planned or only mentioned were counted as held, and one certificate whose date and ID were left empty without a warning.
+- **Letting Jev pick fixes most of that.** Every value still comes from the page. On the logo set it got every certification, provider, date and ID right, and 13 of 15 names.
+- **When "Jev picks" is wrong about the outcome, it asks a person.** It never blocked a real certificate or let a wrong file in. Its weak spots are cut-offs that are too strict, and two names with small mistakes that nobody was warned about.
+- **The LLM is more accurate and simpler, at about six times the price.** Even so, 1,000 files cost less than one US dollar with the small model. It needs the page image, so names and IDs leave the server.
+- **Most logos do not need to be recognised.** The certification list already says who awards what, so all 16 providers were found, including those shown only as a logo.
 - **A perfect score on your own test files means little.** The first set alone would have led to the wrong decision.
-- **The certification list can repair names, but not IDs.** "Automation Pro Il" can be matched to "Automation Pro II". An ID has nothing to be matched against, so look-alike letters (I, l, 1) are flagged for a person.
-- **Text stored inside a PDF cannot be trusted blindly.** Some test PDFs that looked fine gave back broken hyphens in their IDs. The page as seen has to be the reference.
+- **The certification list can repair names, but not IDs.** Look-alike letters in an ID (I, l, 1) are flagged for a person.
+- **Text stored inside a PDF cannot be trusted blindly.** Some test PDFs that looked fine gave back broken hyphens in their IDs.
 - **Single words are poor block rules.** Workato's certifications are titled "Certificate of Completion", so blocking "completion" would refuse them.
 
-Both sets are made up, and real certificates may behave differently.
+All files are made up. Real certificates may behave differently, and that test is still to come.
 
-**Under review because of this:** decision 3. OCR stays, but wording rules alone are too weak to find the details. The proposal is that code collects every possible name, date and ID on the page, and Jev only picks which one is which. The value would still be copied from the page, so it stays verifiable.
-
-## How the design will be tested (proposed)
-
-The same files go through three setups: rules only, Jev then rules, and LLM only. They are compared on:
-
-- real certificates wrongly blocked, and wrong files let through
-- how often each detail is correct
-- whether three runs give the same answer
-- cost and time per file
-
-These files can show weak points, but they are too few to set final cut-offs. That needs real certificates.
+**Proposed because of this:** "Jev picks" reads every file, and only the files it is unsure about go to the small LLM. The person still confirms everything.
 
 ## Open questions
 

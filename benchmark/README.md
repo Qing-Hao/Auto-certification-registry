@@ -1,17 +1,21 @@
 # Reading test
 
-Compares three ways of reading certificates on the same files:
+Compares ways of reading certificates on the same files. The results are in the [main README](../README.md#what-the-evidence-says-so-far).
 
 | Setup | How it works | Sends data out? |
 |---|---|---|
 | `rules` | Free OCR, then fixed rules | No |
 | `jev` | Free OCR, Jev decides what the document is, then fixed rules | OCR text to TypeSafe, without IDs, emails and phone numbers. Names are included |
+| `pick` | Free OCR, code lists every possible value, Jev picks the right ones | Same as `jev` |
 | `llm` | One OpenAI model looks at the page and does everything | Page images to OpenAI |
 
-There are two sets of made-up files. Every person, ID and signature is invented, no provider artwork is copied, and every page says it is a test specimen.
+There are three sets of made-up files. Every person, ID and signature is invented, no provider artwork is copied, and every page says it is a test specimen.
 
 - **`samples/`** (30 files, answers in `answers.json`): written together with the rules, so the rules score too well on it.
-- **`samples-blind/`** (16 files, answers in `answers-blind.json`): written by a separate AI agent that was told not to look at the rules. Judge by this one. Once rules or questions are changed because of these files, it is no longer blind and a new set is needed.
+- **`samples-blind/`** (16 files, answers in `answers-blind.json`): written by a separate AI agent that was told not to look at the rules. It was used while building `pick`, so it is only blind for `rules` and `jev`.
+- **`samples-logo/`** (20 files, answers in `answers-logo.json`): written by another separate agent, with real provider logos on pages stamped SPECIMEN. This repo is public, so the files themselves are not in it. Create them with `python make_logos.py`, after installing `requirements-dev.txt`.
+
+Once rules or questions are changed because of a set, that set is no longer blind and a new one is needed.
 
 ## Running it
 
@@ -40,16 +44,22 @@ python run.py jev --folder samples-blind --answers answers-blind.json --runs 3
 ```
 
 ```bash
+python run.py pick --folder samples-blind --answers answers-blind.json --runs 3
+```
+
+```bash
 python run.py llm --folder samples-blind --answers answers-blind.json --runs 3
 ```
 
 Leave out `--folder` and `--answers` to use the first set. Each run prints the comparison and saves it in `results/`. Add `--only B01,B02` to try a few files first.
 
+To compare another model, set `OPENAI_MODEL` in `.env` and add `--label some-name`, so its results are kept apart.
+
 Prices are set in `score.py` and models in `.env`. Check both before quoting a cost.
 
 ## What to review
 
-The Jev questions and cut-offs are in [`reader/jev_questions.json`](reader/jev_questions.json). They are a draft, and the cut-offs are starting guesses.
+The Jev questions and cut-offs are in [`reader/jev_questions.json`](reader/jev_questions.json) and [`reader/pick_questions.json`](reader/pick_questions.json). They are a draft, and the cut-offs are starting guesses.
 
 ## The first set
 

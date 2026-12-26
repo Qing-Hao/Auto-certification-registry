@@ -99,3 +99,11 @@ def test_openai_request(server, tmp_path):
     assert r["outcome"] == "read" and r["items"][0]["certification"] == "NVIDIA-Certified Associate: Generative AI LLMs"
     path, body = server[0]
     assert path == "/v1/responses" and body["store"] is False and body["text"]["format"]["strict"] and body["input"][0]["content"][0]["type"] == "input_image"
+
+
+def test_pdf_pages_can_be_read_by_several_threads():
+    from concurrent.futures import ThreadPoolExecutor
+    from reader import ocr
+    files = sorted((Path(__file__).parent / "samples").glob("*.pdf")) * 2
+    with ThreadPoolExecutor(8) as pool:
+        assert all(pages and pages[0].width > 0 for pages in pool.map(ocr.pages, files))

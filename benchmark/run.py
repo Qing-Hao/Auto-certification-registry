@@ -28,6 +28,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("setup", choices=["rules", "jev", "pick", "llm", "report"])
     a.add_argument("--runs", type=int, default=1, help="how many times to read every file")
+    a.add_argument("--label", help="save under another name, to compare two models of the same setup")
     a.add_argument("--only", help="comma-separated IDs, such as T01,T23")
     a.add_argument("--folder", type=Path, default=HERE / "samples")
     a.add_argument("--answers", type=Path, default=HERE / "answers.json")
@@ -47,7 +48,7 @@ def main():
         return
     if a.setup in KEYS and not os.environ.get(KEYS[a.setup]):
         sys.exit(f"{KEYS[a.setup]} is missing. Copy .env.example to .env and fill it in.")
-    read = reader(a.setup)
+    read, label = reader(a.setup), a.label or a.setup
 
     def one(job):
         case, doc, path = job; start = time.time()
@@ -55,13 +56,13 @@ def main():
         except Exception as e: got = dict(outcome="error", reason=f"{type(e).__name__}: {e}"[:300], name=None, items=[], flags=[])
         return dict(id=case["id"], **got, seconds=round(time.time() - start + (0 if a.setup == "llm" else doc["seconds"]), 2))
 
-    for old in out.glob(f"{a.setup}-*.json"): old.unlink()
+    for old in out.glob(f"{label}-[0-9].json"): old.unlink()
     for n in range(1, a.runs + 1):
         with ThreadPoolExecutor(4 if a.setup in KEYS else 1) as pool:
             results = list(pool.map(one, zip(cases, docs, paths)))
-        (out / f"{a.setup}-{n}.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
+        (out / f"{label}-{n}.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
         errors = [r for r in results if r["outcome"] == "error"]
-        print(f"{a.setup} run {n}: {len(results)} files, {len(errors)} errors" + (f" (first: {errors[0]['reason']})" if errors else ""))
+        print(f"{label} run {n}: {len(results)} files, {len(errors)} errors" + (f" (first: {errors[0]['reason']})" if errors else ""))
     print(report(cases, out))
 
 

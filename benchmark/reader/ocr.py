@@ -1,5 +1,5 @@
 """Gate 0 and OCR: turns a file into upright pages and lines of text with positions."""
-import hashlib, io, json, time
+import hashlib, io, json, threading, time
 from pathlib import Path
 
 import numpy as np
@@ -11,12 +11,16 @@ CACHE = Path(__file__).parent.parent / ".cache" / "ocr"
 VERSION = "2"  # change this when the code below changes, so old results aren't reused
 TYPES = {".pdf", ".png", ".jpg", ".jpeg"}
 _engine = None
+_pdf = threading.Lock()  # the PDF library crashes when two threads use it at once
 
 
 def pages(path):
     if path.suffix.lower() == ".pdf":
-        pdf = pypdfium2.PdfDocument(path)
-        return [pdf[i].render(scale=2).to_pil().convert("RGB") for i in range(len(pdf))]
+        with _pdf:
+            pdf = pypdfium2.PdfDocument(path)
+            out = [pdf[i].render(scale=2).to_pil().convert("RGB") for i in range(len(pdf))]
+            pdf.close()
+            return out
     return [Image.open(path).convert("RGB")]
 
 
