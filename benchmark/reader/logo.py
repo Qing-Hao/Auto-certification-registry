@@ -106,6 +106,11 @@ def _cut(image, box, size=SIZE, edge=EDGE):
 
 
 @functools.lru_cache(1)
+def check():
+    """Stops early, with the command to run, when the reference logos were never downloaded."""
+    _library()
+
+
 def _library():
     """Every reference logo as a difference map, and small tilted copies for the first sorting."""
     references, small = [], []

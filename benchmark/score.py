@@ -35,16 +35,16 @@ def score_file(want, got):
 def cost(results):
     total = 0
     for r in results:
-        if "tokens" not in r: continue
-        price = next((p for m, p in PRICES.items() if r["model"].startswith(m)), None)
-        if price is None: return None
-        total += (r["tokens"][0] * price[0] + r["tokens"][1] * price[1]) / 1e6
+        for model, tokens in r.get("calls") or ([[r["model"], r["tokens"]]] if "tokens" in r else []):
+            price = next((p for m, p in PRICES.items() if model.startswith(m)), None)
+            if price is None: return None
+            total += (tokens[0] * price[0] + tokens[1] * price[1]) / 1e6
     return total / len(results) * 1000
 
 
 def report(cases, folder):
     keys, table, notes = {c["id"]: c for c in cases}, [], []
-    order = ["rules", "jev", "pick", "llm"]
+    order = ["rules", "jev", "pick", "gated", "llm"]
     labels = {p.stem.rsplit("-", 1)[0] for p in folder.glob("*-[0-9].json")}
     for setup in sorted(labels, key=lambda l: (order.index(l) if l in order else 9, l)):
         runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob(f"{setup}-[0-9].json"))]

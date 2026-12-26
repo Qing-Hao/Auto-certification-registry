@@ -2,5 +2,3 @@
 playwright
 reportlab
 pytest
-resvg-py
-requests

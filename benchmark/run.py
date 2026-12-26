@@ -7,7 +7,7 @@ from reader import ocr, rules
 from score import report
 
 HERE = Path(__file__).parent
-KEYS = {"jev": "TYPESAFE_API_KEY", "pick": "TYPESAFE_API_KEY", "llm": "OPENAI_API_KEY"}
+KEYS = {"jev": ["TYPESAFE_API_KEY"], "pick": ["TYPESAFE_API_KEY"], "llm": ["OPENAI_API_KEY"], "gated": ["TYPESAFE_API_KEY", "OPENAI_API_KEY"]}
 
 
 def load_env():
@@ -26,7 +26,7 @@ def reader(setup):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("setup", choices=["rules", "jev", "pick", "llm", "report"])
+    a.add_argument("setup", choices=["rules", "jev", "pick", "llm", "gated", "report"])
     a.add_argument("--runs", type=int, default=1, help="how many times to read every file")
     a.add_argument("--label", help="save under another name, to compare two models of the same setup")
     a.add_argument("--only", help="comma-separated IDs, such as T01,T23")
@@ -46,8 +46,8 @@ def main():
         from reader.jev import redact
         for c, d in zip(cases, docs): print(f"--- {c['id']}\n{redact(ocr.text(d))}\n")
         return
-    if a.setup in KEYS and not os.environ.get(KEYS[a.setup]):
-        sys.exit(f"{KEYS[a.setup]} is missing. Copy .env.example to .env and fill it in.")
+    if missing := [k for k in KEYS.get(a.setup, []) if not os.environ.get(k)]:
+        sys.exit(f"{' and '.join(missing)} missing. Copy .env.example to .env and fill it in.")
     read, label = reader(a.setup), a.label or a.setup
 
     def one(job):
