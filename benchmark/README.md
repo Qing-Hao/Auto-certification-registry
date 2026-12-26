@@ -53,7 +53,7 @@ Use `gated` in the same way for the whole pipeline.
 
 To compare another model, set `OPENAI_MODEL` in `.env` and add `--label some-name`, so its results are kept apart.
 
-Prices are set in `score.py` and models in `.env`. Check both before quoting a cost.
+Prices are set in `reader/prices.json` and models in `.env`. Check both before quoting a cost.
 
 ## Experiments
 

@@ -1,9 +1,9 @@
 """Compares saved results with the answer key."""
 import json, re
 
+from reader.prices import usd
+
 FIELDS = ["name", "certification", "provider", "issued", "expires", "credential_id"]
-# US$ per million input and output tokens, from published lists in December 2026. Check them before quoting a cost.
-PRICES = {"jev": (0.042, 0), "gpt-6-luna": (0.10, 0.50), "gpt-6.1-terra": (1, 5), "gpt-6.2-sol": (2, 10)}
 WARNED = {"credential_id": {"check_id", "hidden_text_differs"}, "issued": {"ambiguous_date", "dates_out_of_order"}, "expires": {"ambiguous_date", "confirm_expiry", "dates_out_of_order"}}
 
 
@@ -33,13 +33,9 @@ def score_file(want, got):
 
 
 def cost(results):
-    total = 0
-    for r in results:
-        for model, tokens in r.get("calls") or ([[r["model"], r["tokens"]]] if "tokens" in r else []):
-            price = next((p for m, p in PRICES.items() if model.startswith(m)), None)
-            if price is None: return None
-            total += (tokens[0] * price[0] + tokens[1] * price[1]) / 1e6
-    return total / len(results) * 1000
+    """US$ for 1,000 files like these."""
+    each = [usd(r.get("calls") or ([[r["model"], r["tokens"]]] if "tokens" in r else [])) for r in results]
+    return None if None in each else sum(each) / len(each) * 1000
 
 
 def report(cases, folder):

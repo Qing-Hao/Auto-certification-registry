@@ -54,6 +54,8 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 
 **The certification list** can be grouped by certification or by person. It starts with what expires in the next 90 days.
 
+**Cost and performance** are at http://localhost:8000/cost. The page is not linked from anywhere, but it is only hidden, not protected: anyone who can open the app and knows the address can see it. For every file it shows the person, the time of each step, the tokens, the estimated cost, and which details had to be corrected before saving. The records are in `data/usage.db`. File names are kept for every upload, but a person's name only after the details are saved.
+
 **Adjusting it to your certificates**
 
 | To change | Edit |
@@ -62,6 +64,7 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 | The questions Jev answers about the kind of document, and the cut-offs | `reader/jev_questions.json` |
 | How Jev picks the name, dates and ID | `reader/pick_questions.json` |
 | What the LLM is told | `PROMPT` in `reader/llm.py` |
+| Prices for the cost page | `reader/prices.json` |
 | Which models are used | `JEV_MODEL` and `OPENAI_MODEL` in `.env` |
 
 Restart the server after a change. To check that nothing else got worse, run the tests in [`benchmark/`](benchmark/).

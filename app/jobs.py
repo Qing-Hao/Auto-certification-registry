@@ -42,10 +42,10 @@ def boxes(result, doc):
 
 
 class Jobs:
-    def __init__(self, folder, tell):
+    def __init__(self, folder, tell, record=lambda job, route, result: None):
         shutil.rmtree(folder, ignore_errors=True)  # unconfirmed files of an earlier run
         folder.mkdir(parents=True)
-        self.folder, self.tell, self.jobs = folder, tell, {}
+        self.folder, self.tell, self.record, self.jobs = folder, tell, record, {}
         self.pool, self.ocr, self.setup = ThreadPoolExecutor(2), threading.Lock(), threading.Lock()
         self.readers = {}
         ocr.THREADS = os.cpu_count() or 1
@@ -96,7 +96,8 @@ class Jobs:
         try:
             for route in (["gates", "llm"] if job["route"] == "both" else [job["route"]]):
                 job["status"] = "reading"
-                job["results"][route] = self.read(job, route)
+                job["results"][route] = result = self.read(job, route)
+                self.record(job, route, result)
             job["status"] = "done"
         except Exception as e:
             if job["cancelled"]: return
@@ -124,7 +125,8 @@ class Jobs:
             times["llm"] = round(time.perf_counter() - start, 3); result["boxes"] = []
         times["total"] = round(time.perf_counter() - start, 3)
         keep = ("outcome", "reason", "name", "items", "flags", "kind", "hint", "llm_said", "boxes")
-        out = {k: result.get(k) for k in keep} | {"times": times}
+        calls = result.get("calls") or [[result["model"], result["tokens"]]]
+        out = {k: result.get(k) for k in keep} | {"times": times, "calls": calls}
         out["kind"] = out["kind"] or ("resume" if "no_certificate_yet" in out["flags"] else "certificate")
         return out
 

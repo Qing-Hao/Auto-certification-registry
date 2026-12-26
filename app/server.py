@@ -9,11 +9,12 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from reader import ocr, rules
+from reader import ocr, prices, rules
 from reader.config import KEYS, ROOT, load_env
 
 from .jobs import ROUTES, Jobs
 from .registry import Registry
+from .usage import Usage
 
 DATA = ROOT / "data"
 MAX_BYTES = 20 * 1024 * 1024
@@ -42,10 +43,11 @@ class Live:
 async def start(app):
     load_env(); (DATA / "files").mkdir(parents=True, exist_ok=True)
     app.state.live = live = Live(); live.loop = asyncio.get_running_loop()
-    app.state.registry, app.state.jobs = Registry(DATA / "registry.db"), Jobs(DATA / "incoming", live.tell)
+    app.state.registry, app.state.usage = Registry(DATA / "registry.db"), Usage(DATA / "usage.db")
+    app.state.jobs = Jobs(DATA / "incoming", live.tell, app.state.usage.record)
     threading.Thread(target=app.state.jobs.warm_up, daemon=True).start()
     yield
-    app.state.registry.close()
+    app.state.registry.close(); app.state.usage.close()
 
 
 app = FastAPI(lifespan=start, docs_url=None, redoc_url=None, openapi_url=None)
@@ -136,7 +138,9 @@ def confirm(id: str, c: Confirmed):
     if j["status"] not in ("done", "error"): raise HTTPException(409, "This file is still being read.")
     proof, file = c.kind == "certificate", f"{id}.pdf"
     if proof: store(j, DATA / "files" / file)
-    person, out, unused = app.state.registry.add(c.name, [i.model_dump() for i in c.items], proof, file)
+    items = [i.model_dump() for i in c.items]
+    person, out, unused = app.state.registry.add(c.name, items, proof, file)
+    app.state.usage.confirm(j, person, items)
     for f in unused: (DATA / "files" / f).unlink(missing_ok=True)
     app.state.jobs.remove(id); app.state.live.tell(dict(type="registry"))
     return {"person": person, "items": out}
@@ -161,6 +165,17 @@ def stored(name: str):
     path = DATA / "files" / name
     if not re.fullmatch(r"[0-9a-f]{32}\.pdf", name) or not path.exists(): raise HTTPException(404, "This file isn't here.")
     return FileResponse(path, media_type="application/pdf", headers={"Content-Disposition": "inline", "Cache-Control": "no-store"})
+
+
+@app.get("/cost")
+def cost_page():
+    """Not linked from anywhere. It is hidden, not protected: anyone who knows the address can open it."""
+    return FileResponse(ROOT / "app" / "static" / "cost.html", headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-cache"})
+
+
+@app.get("/api/cost")
+def cost():
+    return {"used": app.state.usage.all(), "prices": prices.LIST}
 
 
 @app.get("/api/events")

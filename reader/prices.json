@@ -1,0 +1,9 @@
+{
+ "checked": "December 2026",
+ "usd_per_million_tokens": {
+  "jev": {"input": 0.042, "output": 0},
+  "gpt-6-luna": {"input": 0.10, "output": 0.50},
+  "gpt-6.1-terra": {"input": 1, "output": 5},
+  "gpt-6.2-sol": {"input": 2, "output": 10}
+ }
+}

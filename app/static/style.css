@@ -156,3 +156,10 @@ dialog::backdrop{background:#090c0d99}
 .hd a{color:var(--blue)}
 .pgn{font:14px var(--mono);color:var(--soft);margin-top:10px;justify-self:start}
 @media(max-width:600px){.time{grid-template-columns:repeat(2,minmax(0,1fr))}.time div{border-bottom:1px solid var(--rule)}}
+
+/* the /cost page */
+.cost{flex:1;display:flex}.cost .top h1{padding-bottom:6px;border-bottom:0}.cost .views{padding-bottom:22px}
+.sums{border-top:1px solid var(--line)}.sums dd{font-size:24px}
+.wide{overflow-x:auto}.wide:focus-visible{outline-offset:-3px}
+.wide table{border-collapse:collapse;width:100%}.wide th,.wide td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);font-weight:400;white-space:nowrap}
+.wide thead th{color:var(--soft);font-size:14px}.wide tr>:first-child{padding-left:20px}.wide tbody th{font-weight:500}.wide td{font:15px var(--mono)}

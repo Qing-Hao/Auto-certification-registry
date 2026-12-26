@@ -7,9 +7,11 @@ from PIL import Image
 
 from app import jobs, server
 from app.registry import Registry
+from app.usage import corrections
+from reader.prices import usd
 
 ITEM = dict(certification="Automation Pro II", provider="Workato", category="Other", issued="2026-01-05", expires="2028-01-05", credential_id="A-1")
-READ = dict(outcome="read", reason=None, name="Tan Wei Ming", items=[{k: v for k, v in ITEM.items() if k != "category"}], flags=[], evidence=[], kind="certificate", times={"jev": 0.1})
+READ = dict(outcome="read", reason=None, name="Tan Wei Ming", items=[{k: v for k, v in ITEM.items() if k != "category"}], flags=[], evidence=[], kind="certificate", times={"jev": 0.1}, model="gpt-6-luna", tokens=[1_000_000, 100_000])
 
 
 def png(size=(400, 300)):
@@ -91,3 +93,37 @@ def test_registry_rules(tmp_path):
     assert r.add("Tan Wei Ming", [{**item, "expires": "2027-01-01"}], True, "2.pdf")[2] == {"2.pdf"}
     assert r.add("Tan Wei Ming", [{**item, "expires": "2030-01-01"}], True, "3.pdf")[1:] == (["Updated with the newer certificate"], {"1.pdf"})
     assert len(r.all()) == 1 and r.all()[0]["file"] == "3.pdf"
+
+
+def test_cost_is_recorded_for_every_route_and_named_only_when_saved(client):
+    job = send(client, route="both")
+    before = client.get("/api/cost").json()["used"]
+    assert {(r["route"], r["person"], r["corrected"], r["usd"]) for r in before} == {("gates", None, None, 0.15), ("llm", None, None, 0.15)}
+    client.post(f"/api/jobs/{job['id']}/confirm", json=dict(name="Tan Wei Ling", kind="certificate", items=[{**ITEM, "credential_id": "A-2"}]))
+    after = client.get("/api/cost").json()["used"]
+    assert all(r["person"] == "Tan Wei Ling" and r["corrected"] == ["Name", "Credential ID"] and r["file"] == "a.png" and r["times"]["total"] >= 0 for r in after)
+
+
+def test_a_file_that_is_thrown_away_keeps_its_cost_but_no_name(client):
+    job = send(client); client.delete("/api/jobs/" + job["id"])
+    used = client.get("/api/cost").json()["used"]
+    assert len(used) == 1 and used[0]["person"] is None and used[0]["usd"] == 0.15
+
+
+def test_corrections():
+    item = {k: v for k, v in ITEM.items() if k != "category"}
+    result = dict(name="Tan Wei Ming", items=[item, {**item, "certification": "CJE"}])
+    assert corrections(dict(name="tan wei  ming", items=[item]), "Tan Wei Ming", [item]) == []
+    assert corrections(result, "Tan Wei Ming", [item]) == ["Left out"]
+    assert corrections(dict(name=None, items=[]), "Tan Wei Ming", [{**item, "expires": None}]) == ["Name", "Certification", "Provider", "Issue date", "Credential ID"]
+
+
+def test_prices():
+    assert usd([["gpt-6-luna-2026", [1_000_000, 0]], ["jev-1.14.0", [1_000_000, 5]]]) == pytest.approx(0.142)
+    assert usd([]) == 0 and usd([["something-new", [1, 1]]]) is None
+
+
+def test_cost_page_is_served_but_not_linked(client):
+    r = client.get("/cost")
+    assert r.status_code == 200 and "noindex" in r.headers["x-robots-tag"]
+    assert "/cost" not in client.get("/").text and "/cost" not in client.get("/app.js").text
