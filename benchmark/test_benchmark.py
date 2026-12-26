@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from conftest import request_text
 from reader import jev, rules
 from score import score_file
 
@@ -76,7 +77,7 @@ def server(monkeypatch):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_POST(self):
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"]))); seen.append((self.path, body))
+            body = json.loads(request_text(self)); seen.append((self.path, body))
             if "systemone" in self.path:
                 out = dict(model="jev-test", usage=dict(input_tokens=900, output_tokens=5), answers={k: dict(type="noul", noul=.97 if k == "earned" else .01) for k in body["questions"]})
             else:

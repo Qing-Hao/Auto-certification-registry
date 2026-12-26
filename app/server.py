@@ -45,6 +45,7 @@ async def start(app):
     app.state.registry, app.state.jobs = Registry(DATA / "registry.db"), Jobs(DATA / "incoming", live.tell)
     threading.Thread(target=app.state.jobs.warm_up, daemon=True).start()
     yield
+    app.state.registry.close()
 
 
 app = FastAPI(lifespan=start, docs_url=None, redoc_url=None, openapi_url=None)

@@ -22,7 +22,7 @@ Every provider lays out its certificates differently, and people send them as PD
 
 ## How to use it
 
-You need Python 3.11 or newer, and keys for [TypeSafe](https://typesafe.ai) (Jev) and OpenAI.
+You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and OpenAI.
 
 1. Install what it needs:
 

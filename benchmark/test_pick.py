@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from conftest import request_text
 from reader import jev, ocr, pick, rules
 from score import FIELDS, same, score_file
 
@@ -43,7 +44,7 @@ def jev_stub(monkeypatch):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_POST(self):
-            raw = self.rfile.read(int(self.headers["Content-Length"])).decode(); stub.bodies.append(raw)
+            raw = request_text(self); stub.bodies.append(raw)
             answers = {}
             for k, q in json.loads(raw)["questions"].items():
                 if q["type"] == "noul": answers[k] = dict(type="noul", noul=stub.yes.get(k, .01)); continue

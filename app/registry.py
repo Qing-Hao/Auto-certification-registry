@@ -17,6 +17,8 @@ class Registry:
         self.db.execute("CREATE TABLE IF NOT EXISTS held (id INTEGER PRIMARY KEY, person TEXT, certification TEXT, provider TEXT, category TEXT, issued TEXT, expires TEXT, credential_id TEXT, proof INTEGER, file TEXT, added TEXT)")
         self.db.commit()
 
+    def close(self): self.db.close()
+
     def all(self):
         with self.lock:
             return [dict(r) for r in self.db.execute("SELECT * FROM held ORDER BY person, certification")]
