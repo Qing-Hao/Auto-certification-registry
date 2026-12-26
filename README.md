@@ -58,7 +58,7 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 
 **The certification list** starts with two answers: which certificates need renewing (expired, or expiring in the next 90 days), and which are still missing because they were only read from a resume. Below that is everything the team has, by certification or by person. Press an entry to see its details.
 
-The page stays short when the list grows. The top shows 3 or 4 rows of each kind, and **See all** opens the rest further down, where renewals are grouped by month. The list shows 15 lines at a time. A certification with many holders shows 5 names and "and 12 more", with the ones that need attention first. **To renew** and **Missing** always have the complete lists.
+The page stays short when the list grows. The top shows 3 or 4 rows of each kind, and **See all** opens the rest in a panel, so the page behind it stays as it was. In the panel, renewals are grouped by month, and one press shows only that month. The list shows 15 lines at a time. A certification with many holders shows 5 names and "and 12 more", with the ones that need attention first. **See all** always has the complete lists.
 
 **Editing saved entries:** open a certification in the list.
 
