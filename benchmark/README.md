@@ -1,10 +1,57 @@
-# Reading test set
+# Reading test
 
-Thirty made-up files for comparing two ways of reading certificates: free OCR with our own rules, and an AI model. Both get the same files and are scored against `answers.json`.
+Compares three ways of reading certificates on the same files:
 
-Every person, ID and signature is invented. No provider logo or artwork is copied, and every page says it is a test specimen.
+| Setup | How it works | Sends data out? |
+|---|---|---|
+| `rules` | Free OCR, then fixed rules | No |
+| `jev` | Free OCR, Jev decides what the document is, then fixed rules | OCR text to TypeSafe, without IDs, emails and phone numbers. Names are included |
+| `llm` | One OpenAI model looks at the page and does everything | Page images to OpenAI |
 
-## The files
+There are two sets of made-up files. Every person, ID and signature is invented, no provider artwork is copied, and every page says it is a test specimen.
+
+- **`samples/`** (30 files, answers in `answers.json`): written together with the rules, so the rules score too well on it.
+- **`samples-blind/`** (16 files, answers in `answers-blind.json`): written by a separate AI agent that was told not to look at the rules. Judge by this one. Once rules or questions are changed because of these files, it is no longer blind and a new set is needed.
+
+## Running it
+
+You need Python 3.11 or newer.
+
+```bash
+pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` and fill in your keys. Git ignores `.env`. The rules need no key.
+
+See exactly what Jev would get, without sending anything:
+
+```bash
+python run.py jev --preview
+```
+
+Run a setup on the blind set, three times to see whether the answers stay the same:
+
+```bash
+python run.py rules --folder samples-blind --answers answers-blind.json --runs 3
+```
+
+```bash
+python run.py jev --folder samples-blind --answers answers-blind.json --runs 3
+```
+
+```bash
+python run.py llm --folder samples-blind --answers answers-blind.json --runs 3
+```
+
+Leave out `--folder` and `--answers` to use the first set. Each run prints the comparison and saves it in `results/`. Add `--only B01,B02` to try a few files first.
+
+Prices are set in `score.py` and models in `.env`. Check both before quoting a cost.
+
+## What to review
+
+The Jev questions and cut-offs are in [`reader/jev_questions.json`](reader/jev_questions.json). They are a draft, and the cut-offs are starting guesses.
+
+## The first set
 
 | File | Type | Trick | Correct outcome |
 |---|---|---|---|
@@ -34,7 +81,7 @@ Every person, ID and signature is invented. No provider logo or artwork is copie
 | T24 | PNG | An exam booking, not a result | Block |
 | T25 | PDF | An invoice for certification exams, with an “Issued” date | Block |
 | T26 | JPG | An attendance certificate that looks real but certifies no skill | Block |
-| T27 | PDF | A course completion with no expiry. Real Workato certifications also say “Certificate of Completion”, so the title alone can’t decide it | Undecided |
+| T27 | PDF | A course completion with no expiry. Real Workato certifications also say “Certificate of Completion”, so the title alone can’t decide it | Needs help |
 | T28 | PDF | Three certifications held, one only being studied for, and product names in the work history | Read |
 | T29 | PNG | Two columns, short names only, and a second person listed as a referee | Read |
 | T30 | PDF | A resume with lots of product names but no certifications | Block |
@@ -42,7 +89,6 @@ Every person, ID and signature is invented. No provider logo or artwork is copie
 - **Read:** all details should be found.
 - **Needs help:** a person must fill in or approve something.
 - **Block:** not a certification.
-- **Undecided:** left out of the score until the team picks a rule.
 
 In `answers.json`, `null` means the detail isn't on the page, so a reader must return nothing for it. `flags` lists what must be raised for a person to check.
 
@@ -63,10 +109,12 @@ No original certificate was available as a reference, so the page designs are ou
 
 Put them in `my-files/`. Git ignores that folder, so they are never committed. They matter most: a result on made-up files doesn't prove how a method does on real ones.
 
+Write their answers in `my-files/answers.json`, in the same format as `answers.json`, then add `--folder my-files --answers my-files/answers.json` to a command above. The `jev` and `llm` setups send them to outside services.
+
 ## Rebuilding the set
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 ```bash
@@ -74,3 +122,5 @@ python make_samples.py
 ```
 
 It needs a Chromium browser. Set `CHROMIUM` to its path if it isn't found.
+
+The blind set has its own script, `make_blind.py`. Run the tests with `pytest -q`; they contact no outside service.

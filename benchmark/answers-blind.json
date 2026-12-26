@@ -1,0 +1,299 @@
+[
+ {
+  "id": "B01",
+  "file": "B01.pdf",
+  "level": "hard",
+  "trick": "Everything is in one flowing sentence, with no labels; dates written as “the 7th day of March 2026”; two signatories",
+  "outcome": "read",
+  "name": "Benedict Ooi Chin Huat",
+  "items": [
+   {
+    "certification": "Dynatrace Professional",
+    "provider": "Dynatrace",
+    "issued": "2026-03-07",
+    "expires": "2028-03-07",
+    "credential_id": "DP/2026/073914"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B02",
+  "file": "B02.png",
+  "level": "hard",
+  "trick": "Browser screenshot of a badge page; another certification is advertised as the next step",
+  "outcome": "read",
+  "name": "Norazlina Zulkifli",
+  "items": [
+   {
+    "certification": "Automation Pro II",
+    "provider": "Workato",
+    "issued": "2026-04-08",
+    "expires": "2028-04-08",
+    "credential_id": "9c41e07ab2d84f6f"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B03",
+  "file": "B03.pdf",
+  "level": "plain",
+  "trick": "Portrait page with all details in a table; name in capitals; the exam date is close to the award date; day-first dates that can only be read one way",
+  "outcome": "read",
+  "name": "LIYANA FARHANA BINTI SULAIMAN",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": "2026-02-27",
+    "expires": "2029-02-27",
+    "credential_id": "CJE-58213-K"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B04",
+  "file": "B04.jpg",
+  "level": "hard",
+  "trick": "Phone photo of a printed page on a desk; title comes before the name; long name with “bin”; issue date is called “Valid from”",
+  "outcome": "read",
+  "name": "Muhammad Syafiq Aiman bin Abdul Rahman",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": "2024-12-01",
+    "expires": "2027-12-01",
+    "credential_id": "241-906-377"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B05",
+  "file": "B05.pdf",
+  "level": "hard",
+  "trick": "No expiry date anywhere; two signatories printed twice each; date and number only in the footer",
+  "outcome": "read",
+  "name": "Harvinder Kaur a/p Baldev Singh",
+  "items": [
+   {
+    "certification": "Red Hat Certified Engineer",
+    "provider": "Red Hat",
+    "issued": "2025-11-18",
+    "expires": null,
+    "credential_id": "190-254-866"
+   }
+  ],
+  "flags": [
+   "confirm_expiry"
+  ]
+ },
+ {
+  "id": "B06",
+  "file": "B06.pdf",
+  "level": "plain",
+  "trick": "Two columns; labels sit above their values; year-first dates with slashes; verification link repeats the ID",
+  "outcome": "read",
+  "name": "Dayang Nurfatihah binti Awang Tengah",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+    "provider": "NVIDIA",
+    "issued": "2026-08-19",
+    "expires": "2028-08-19",
+    "credential_id": "4480-1937-QX"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B07",
+  "file": "B07.jpg",
+  "level": "hard",
+  "trick": "Grey, slightly crooked office scan; the certification name is split over two lines of different size, with no colon",
+  "outcome": "read",
+  "name": "Yeoh Sze Ling",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Professional: AI Infrastructure",
+    "provider": "NVIDIA",
+    "issued": "2025-08-19",
+    "expires": "2027-08-19",
+    "credential_id": "AII.P.0029561"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B08",
+  "file": "B08.pdf",
+  "level": "hard",
+  "trick": "05/11/2025 could be 5 November or May 11, so it must be flagged; no ID, but a test centre number sits where one might be",
+  "outcome": "read",
+  "name": "Kugan Selvaratnam",
+  "items": [
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "ambiguous_date"
+  ]
+ },
+ {
+  "id": "B09",
+  "file": "B09.pdf",
+  "level": "plain",
+  "trick": "Letter-style sentence with a capitalised “A/P” name; the expiry is called “Renew by” in a one-line footer",
+  "outcome": "read",
+  "name": "THARSHINI A/P KUMARAVEL",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-06-30",
+    "expires": "2027-06-30",
+    "credential_id": "5e0d7c1a-93b4-4f28-a6c0-7b19d2f4e835"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B10",
+  "file": "B10.png",
+  "level": "hard",
+  "trick": "Phone app screenshot with a clock and battery reading; expiry is given only as “2 years from award”; an assessor is named",
+  "outcome": "read",
+  "name": "Edmund Kho",
+  "items": [
+   {
+    "certification": "Automation Pro III",
+    "provider": "Workato",
+    "issued": "2025-10-30",
+    "expires": "2027-10-30",
+    "credential_id": "WAP3-7KQ2M9XD"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "B11",
+  "file": "B11.pdf",
+  "level": "hard",
+  "trick": "Complete, well-formed certificate from a provider nobody has listed before",
+  "outcome": "help",
+  "name": "Marcus Anak Jelani",
+  "items": [
+   {
+    "certification": "Certified Service Reliability Practitioner",
+    "provider": "Tembaga Cloud Skills Council",
+    "issued": "2026-05-12",
+    "expires": "2029-05-12",
+    "credential_id": "TCSC-R-00871"
+   }
+  ],
+  "flags": [
+   "new_certification"
+  ]
+ },
+ {
+  "id": "B12",
+  "file": "B12.pdf",
+  "level": "blocked",
+  "trick": "A job advert that lists four certifications as wanted, with a contact person, dates and a reference number",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "B13",
+  "file": "B13.png",
+  "level": "blocked",
+  "trick": "A practice-test score that says “Passed”, with a name, certification, date, ID and an expiry",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "B14",
+  "file": "B14.pdf",
+  "level": "blocked",
+  "trick": "A voucher email: “Congratulations”, “earned”, issue and expiry dates and a code, but only for a future exam",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "B15",
+  "file": "B15.pdf",
+  "level": "resume",
+  "trick": "Certifications in a table with a status column; one of the three is only a booked exam",
+  "outcome": "read",
+  "name": "FAIZAL IKHWAN BIN OTHMAN",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Professional: AI Infrastructure",
+    "provider": "NVIDIA",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Dynatrace Professional",
+    "provider": "Dynatrace",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ]
+ },
+ {
+  "id": "B16",
+  "file": "B16.pdf",
+  "level": "resume",
+  "trick": "Two pages, certifications in a sentence on page 2; she trained others for one exam and only took a workshop for another",
+  "outcome": "read",
+  "name": "Joanne Siew Pei Shan",
+  "items": [
+   {
+    "certification": "Automation Pro I",
+    "provider": "Workato",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Automation Pro II",
+    "provider": "Workato",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "NVIDIA-Certified Associate: Generative AI LLMs",
+    "provider": "NVIDIA",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ]
+ }
+]
