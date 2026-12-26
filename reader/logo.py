@@ -30,6 +30,7 @@ LOGOS = [
     ("CNCF", "Cloud Native Computing Foundation", True, ["simple-icons/cncf"]),
     ("Dynatrace", "Dynatrace", True, ["simple-icons/dynatrace", "devicon/dynatrace/dynatrace-original", "devicon/dynatrace/dynatrace-plain"]),
     ("Microsoft", "Microsoft", True, ["lobehub/microsoft-color"]),
+    ("Neo4j", "Neo4j", True, ["simple-icons/neo4j"]),
     ("NVIDIA", "NVIDIA", True, ["simple-icons/nvidia"]),
     ("Red Hat", "Red Hat", True, ["simple-icons/redhat", "devicon/redhat/redhat-original", "devicon/redhat/redhat-plain"]),
     ("Ansible", "Red Hat", False, ["simple-icons/ansible"]),
