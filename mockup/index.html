@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Certification registry mockup</title>
+<meta name="claude:search" content="A clickable mockup of a team certification registry. A person drops in a certificate or resume, watches an animated AI scan pick out the details, corrects them, and adds them to a shared list grouped by topic, with expiry alerts and who holds each certification. Deep oxblood and white, with engraved certificate patterns. Also known as a cert tracker, credential manager or skills register.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1b0d13);--ink:light-dark(#26101a,#f7e9ed);--soft:light-dark(#6d4f5a,#c9a9b4);
+--rule:light-dark(#e6d3d9,#4a2a36);--tint:light-dark(#faeef1,#2a141d);--field:light-dark(#fff,#22101a);--edge:light-dark(#98757f,#91697a);
+--ox:#4d0f2a;--rose:#f3c9d3;--hot:#ff6a3d;--act:light-dark(#4d0f2a,#f3c9d3);--onact:light-dark(#fff,#33081b);--warn:light-dark(#b83207,#ff9270)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.015em}h3{font-size:18px;line-height:1.3}
+h1:focus,h2:focus{outline:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(16px,3vw)}
+.ox{background:var(--ox);color:#fff}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:12px}
+header strong{font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px}
+header strong svg{width:30px;height:30px}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;min-height:44px;border-radius:6px}
+nav a:hover{background:#ffffff1a}nav a[aria-current]{background:#fff;color:var(--ox);font-weight:600}
+nav b{background:var(--hot);color:#2b0713;border-radius:9px;padding:1px 7px;font-size:13px;margin-left:4px}
+.btn{min-height:44px;padding:10px 20px;border-radius:6px;border:1px solid var(--act);background:var(--act);color:var(--onact);font-weight:600}
+.btn.alt{background:none;color:var(--act)}.btn:hover{opacity:.88}
+.ox .btn{background:#fff;color:var(--ox);border-color:#fff}.ox .btn.alt{background:none;color:#fff;border-color:#ffffff80}
+
+/* drop */
+#drop{flex:1;position:relative;overflow:hidden}
+#drop>.ros{position:absolute;width:900px;height:900px;left:-420px;bottom:-480px;color:#6b2342;pointer-events:none}
+#drop .w{position:relative;padding-block:clamp(28px,5vw,64px)}
+.idle{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.idle p.lead{font-size:18px;margin-top:18px;max-width:38ch;color:#f6dde4}
+.zone{position:relative;display:grid;place-items:center;align-content:center;text-align:center;gap:14px;aspect-ratio:1.414;padding:10%;background:#fff;color:#33081b;cursor:pointer;overflow:hidden;box-shadow:0 22px 50px #1e030e80;transition:transform .2s}
+.zone::before{content:"";position:absolute;inset:14px;border:2px dashed #a8627a}
+.zone .ros{position:absolute;width:92%;height:auto;color:#f1d3db;transition:rotate .8s}
+.zone>*{position:relative}.zone .ros{position:absolute}
+.zone.over{transform:scale(1.02)}.zone.over::before{border:3px solid var(--hot)}.zone.over .ros{rotate:25deg;color:#f2b9a6}
+.zone b{font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.zone .btn{pointer-events:none;background:var(--ox);color:#fff;border-color:var(--ox)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+.zone{outline:3px solid var(--hot);outline-offset:4px}
+.err{background:#fff;color:#8e2205;padding:12px 16px;border-radius:6px;font-weight:600;margin-top:18px}
+.samples{margin-top:clamp(26px,4vw,44px);padding-top:18px;border-top:1px solid #ffffff38}
+.samples div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.samples button{min-height:44px;background:#ffffff14;border:1px solid #ffffff4d;border-radius:6px;padding:8px 14px;color:#fff;text-align:left}
+.samples button:hover{background:#ffffff2b}
+/* send */
+.send{display:grid;justify-items:center;gap:22px;text-align:center}
+.chute{width:min(420px,84vw);height:300px;overflow:hidden;position:relative;border-bottom:7px solid #220410}
+.sheet{position:absolute;left:50%;top:34px;width:250px;height:190px;margin-left:-125px;background:#fff;color:#33081b;display:grid;place-items:center;align-content:center;gap:8px;padding:16px;box-shadow:0 12px 26px #1e030e80;animation:arrive .5s ease-out both}
+.sheet em{font-style:normal;font-weight:700;font-size:28px;background:var(--rose);padding:4px 16px;border-radius:4px}
+.sheet small{font-size:14px;overflow-wrap:anywhere}
+.sheet.pdf em{background:var(--ox);color:#fff;animation:pop .4s}
+.sheet.go{animation:fall 1s cubic-bezier(.6,0,.8,.4) both}
+@keyframes arrive{from{transform:translateY(-240px) rotate(-7deg)}}
+@keyframes pop{0%{transform:rotateX(90deg)}}
+@keyframes fall{25%{transform:translateY(-14px)}100%{transform:translateY(290px)}}
+.bar{width:min(420px,84vw);height:6px;background:#ffffff30;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--hot);width:0;transition:width .9s}
+/* read */
+.read{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(22px,4vw,52px);align-items:start}
+.read h2{margin-bottom:6px}
+.paper{position:relative;background:#fffdfc;color:#33081b;box-shadow:0 22px 50px #1e030e80;overflow:hidden;container-type:inline-size;animation:rise .6s ease-out}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.paper img{display:block;width:100%;max-height:70vh;object-fit:contain}
+.cert,.cv{position:relative}.cert{aspect-ratio:1.414;padding:7cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.1cqw;text-align:center;font:2.3cqw/1.35 "Libre Caslon Text",Georgia,serif}
+.cert::before{content:"";position:absolute;inset:2.4cqw;border:.9cqw double #a8627a}
+.cert .ros{position:absolute;width:62cqw;color:#f6e1e6}.cert>*{position:relative}.cert .ros{position:absolute}
+.cert .big{font-size:4.6cqw;line-height:1.15}.cert .nm{font-size:5.4cqw;line-height:1.15}
+.cert .row{display:flex;gap:4cqw;margin-top:2cqw;font-size:1.95cqw}
+.blur [data-f=name]{filter:blur(.28cqw)}
+.cv{padding:7cqw;font-size:2.5cqw;line-height:1.5}
+.cv .nm{font-size:5.6cqw;font-weight:700;line-height:1.1}.cv h4{margin:4cqw 0 1cqw;font-size:2.9cqw;border-bottom:1px solid #c79aa8}
+.cv p{color:#6d4f5a;font-size:inherit}.cv ul{list-style:none;margin:0;padding:0}.cv li{padding:.9cqw 0}
+.smp{position:absolute!important;right:3.6cqw;bottom:3.4cqw;font:max(1.9cqw,10px) "Schibsted Grotesk",sans-serif;color:#8a6572}
+[data-f]{padding:.15em .3em;margin:-.15em -.3em;transition:background .3s,box-shadow .3s}
+.hit{background:#ffd9cb;box-shadow:0 0 0 2px var(--hot)}
+.beam{position:absolute;left:0;right:0;top:0;height:74px;margin-top:-72px;background:linear-gradient(#ff6a3d00,#ff6a3d38);border-bottom:3px solid var(--hot);transition:transform .55s ease-in-out;pointer-events:none}
+.found{list-style:none;margin:18px 0 0;padding:0}
+.found li{padding:10px 0;border-top:1px solid #ffffff30;display:grid;gap:1px}
+.found span{font-size:14px;color:#efc4d0}.found b{font-weight:600;overflow-wrap:anywhere}
+.found li.wait b{opacity:.55;font-weight:400}.found li.no b{color:#ffb59c}
+.found li.in b{animation:slide .35s ease-out}@keyframes slide{from{transform:translateX(-18px);opacity:0}}
+.block{background:#fff;color:#33081b;padding:20px;margin-top:20px;border-radius:6px}
+.block h2{color:#a02a06}.block ul{margin:10px 0;padding-left:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.block .btn{background:var(--ox);color:#fff}
+/* check */
+.panel{background:var(--bg);color:var(--ink);padding:clamp(18px,3vw,34px);border-radius:8px}
+.panel .btn{background:var(--act);color:var(--onact);border-color:var(--act)}.panel .btn.alt{background:none;color:var(--act);border-color:var(--act)}
+.check{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.check .paper{box-shadow:0 0 0 1px var(--rule);animation:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.full{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}
+input:not([type=checkbox]):not([type=file]),select{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--edge);border-radius:6px;background:var(--field);font-size:16px;font-weight:400}
+.f small,.e{font-size:14px;font-weight:500;color:var(--soft)}.f small.q,.e{color:var(--warn)}
+[aria-invalid=true]{border-color:var(--warn)!important;box-shadow:0 0 0 1px var(--warn)}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.tick input{width:20px;height:20px;accent-color:var(--act);flex:none}
+fieldset{border:0;padding:18px 0 0;margin:20px 0 0;border-top:1px solid var(--rule)}
+.fh{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lk{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;color:var(--act);font-weight:600}
+.note{background:var(--tint);padding:11px 14px;border-radius:6px;font-size:15px;margin:14px 0}
+.done{max-width:760px;margin-inline:auto}.done ul{list-style:none;padding:0;margin:20px 0 0}.done li{padding:12px 0;border-top:1px solid var(--rule)}.done li span{display:block;color:var(--soft);font-size:15px}
+
+/* list */
+#list{flex:1}
+.top{padding-block:clamp(26px,4vw,48px)}
+.top h1{font-size:clamp(32px,4vw,44px)}
+.al{list-style:none;margin:20px 0 0;padding:0}
+.al button{width:100%;display:grid;grid-template-columns:7.5rem minmax(0,1fr) minmax(0,16rem);gap:4px 22px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #ffffff30;padding:12px 0;color:#fff;min-height:60px}
+.al button:hover{background:#ffffff12}
+.al .n{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}.al .n small{font-size:14px;font-weight:500}
+.al .u .n{color:#ff9a7a}.al span{display:block;color:#f0cbd5;font-size:15px}
+.al .m{height:8px;background:#ffffff24;border-radius:4px;overflow:hidden;margin-bottom:5px}.al .m i{display:block;height:100%;background:var(--rose)}.al .u .m i{background:var(--hot)}
+.top h2{margin-top:30px;font-size:20px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;padding-block:26px 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+.tabs button{min-height:44px;padding:8px 15px;border-radius:6px;border:1px solid var(--rule);background:none}
+.tabs button[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:600}
+.grp{padding-block:22px 8px}.grp h2{padding-bottom:12px}
+.ct{width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) 9rem;gap:6px 24px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:14px 0}
+.ct:hover{background:var(--tint)}.ct b{font-size:17px;line-height:1.3;display:block}.ct span{color:var(--soft);font-size:15px}
+.ct .c{text-align:right;color:var(--ink);font-weight:600}.ct .c small{display:block;color:var(--warn);font-size:14px;font-weight:600}
+.none{padding:40px 0;color:var(--soft)}
+footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}footer .w{padding-block:16px}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(620px,100vw);max-width:none;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#1e030eb0}
+.dh{padding:22px 24px 26px;position:relative;overflow:hidden}.dh .ros{position:absolute;width:320px;right:-120px;top:-90px;color:#8b3155}
+.dh>*{position:relative}.dh .ros{position:absolute}.dh p{color:#f6dde4;margin-top:6px}
+.dh button{display:block;margin:0 0 14px auto}
+.db{padding:24px}.db h3{margin:0 0 6px}.db h3:not(:first-child){margin-top:28px}
+.hd{padding:14px 0;border-top:1px solid var(--rule)}.hd div{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+.hd dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0;font-size:15px}.hd dt{color:var(--soft);font-size:14px}.hd dd{margin:0;overflow-wrap:anywhere}
+.tag{font-size:14px;font-weight:600;padding:2px 9px;border-radius:4px;background:var(--tint)}.tag.no{border:1px dashed var(--edge);background:none}
+.w1{color:var(--warn);font-weight:600}
+@media(max-width:860px){.idle,.read,.check{grid-template-columns:minmax(0,1fr)}.check .paper{max-width:460px}}
+@media(max-width:600px){.zone{aspect-ratio:1.1}.tools,.grid{grid-template-columns:minmax(0,1fr)}.al button{grid-template-columns:6.4rem minmax(0,1fr)}.al .t{grid-column:2}
+.ct{grid-template-columns:minmax(0,1fr) auto}.ct .h{grid-column:1/-1;grid-row:2}.hd dl{grid-template-columns:repeat(2,minmax(0,1fr))}nav{width:100%}nav a{flex:1;text-align:center;padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="ox"><div class="w"><strong><span class="rs" style="display:contents"></span>Certification registry</strong>
+<nav aria-label="Pages"><a href="#drop" id="nd">Drop files</a><a href="#certifications" id="nl">Certifications <b id="nb"></b></a></nav></div></header>
+<main id="drop" class="ox"><div class="w" id="stage"></div></main>
+<main id="list" hidden>
+<section class="ox"><div class="w top"><h1 id="ah" tabindex="-1">Expiring soon</h1><ul class="al" id="soon"></ul><h2 id="eh">Already expired</h2><ul class="al" id="gone" style="margin-top:10px"></ul></div></section>
+<div class="w"><div class="tools"><label class="f">Search by certification or person<input id="q" type="search" autocomplete="off"></label><label class="f">Provider<select id="pv"></select></label></div>
+<div class="tabs" id="tabs" role="group" aria-label="Category"></div><div id="groups" aria-live="polite"></div></div>
+</main>
+<footer><div class="w">Mockup with made-up people and records. File reading is simulated, no alerts are emailed, and refreshing the page resets everything.</div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<datalist id="people"></datalist><datalist id="certn"></datalist>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// engraved rosette
+let d='';for(let k=0;k<9;k++){for(let i=0;i<=240;i++){const t=i/240*Math.PI*2,r=62+k*3+(26-k)*Math.sin(12*t+k*.35);d+=(i?'L':'M')+(100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1)}}
+const ros=`<svg class="ros" viewBox="0 0 200 200" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width=".6"/></svg>`;
+document.querySelector('.rs').innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 17l-3 11 9-4 9 4-3-11z" fill="#f3c9d3"/><circle cx="15" cy="12" r="11" fill="#ff6a3d"/><circle cx="15" cy="12" r="6.5" fill="none" stroke="#4d0f2a" stroke-width="2"/></svg>';
+$('drop').insertAdjacentHTML('afterbegin',ros);
+
+// dates, all local
+const T=new Date();T.setHours(0,0,0,0);
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const day=(n,y=0)=>iso(new Date(T.getFullYear()+y,T.getMonth(),T.getDate()+n));
+const par=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const left=s=>Math.round((par(s)-T)/864e5),fmt=s=>s?par(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const SOON=90,URGENT=30,CATS=['Cloud','Security','Data & AI','Networking','Project Management','Other'];
+
+const certs=[
+['saa','AWS Certified Solutions Architect – Associate','Amazon Web Services','Cloud','Shows that someone can design reliable, secure and cost-aware systems on AWS. Useful for people planning or reviewing cloud projects.'],
+['az104','Azure Administrator Associate (AZ-104)','Microsoft','Cloud','Covers the day-to-day running of Azure: user access, storage, virtual machines, networks and monitoring.'],
+['cka','Certified Kubernetes Administrator (CKA)','Cloud Native Computing Foundation','Cloud','A hands-on exam proving someone can set up, run and fix Kubernetes, the system that keeps containerised apps running.'],
+['cissp','CISSP','ISC2','Security','A senior security certification covering how to design and manage an organisation’s whole security programme.'],
+['sec','Security+','CompTIA','Security','Proves the basics of security: common threats, safe setup, access control and responding to incidents.'],
+['pde','Professional Data Engineer','Google Cloud','Data & AI','Shows that someone can build and run data pipelines on Google Cloud and prepare data for analysis and machine learning.'],
+['dp900','Azure Data Fundamentals (DP-900)','Microsoft','Data & AI','An entry-level certification on core data ideas and the data services in Azure.'],
+['ccna','CCNA','Cisco','Networking','Covers how networks work: IP addressing, switching, routing, wireless and basic network security.'],
+['pmp','Project Management Professional (PMP)','Project Management Institute','Project Management','Recognises experienced project managers who can lead people, plan the work and deliver results.'],
+['psm','Professional Scrum Master I','Scrum.org','Project Management','Proves a solid understanding of Scrum, a way of delivering work in short, regular cycles.'],
+['itil','ITIL 4 Foundation','PeopleCert','Other','Introduces a common approach to running and improving IT services.']
+].map(([id,n,p,c,about])=>({id,n,p,c,about}));
+// person, cert, days until expiry (null = no expiry), years valid, credential id, certificate on file
+const holds=[
+['Priya Nair','az104',12,1,'MS-104-7731',1],['Marcus Lee','cissp',27,3,'ISC-558201',1],['Siti Zulaikha','ccna',46,3,'CSCO-13380',1],['Hafiz Osman','saa',71,3,'AWS-90417',1],
+['Grace Tan','sec',-9,3,'COMP-22816',1],['Marcus Lee','saa',410,3,'AWS-77120',1],['Grace Tan','az104',205,1,'MS-104-8019',1],['Daniel Wong','ccna',620,3,'',0],
+['Siti Zulaikha','cka',330,2,'LF-c81d02',1],['Arun Pillai','pde',290,2,'GCP-40076',1],['Arun Pillai','dp900',null,0,'MS-900-5512',1],['Grace Tan','dp900',null,0,'',0],
+['Priya Nair','pmp',540,3,'PMI-3104482',1],['Marcus Lee','psm',null,0,'',1],['Priya Nair','psm',null,0,'PSM-660914',1],['Daniel Wong','itil',700,3,'PC-184420',1],['Arun Pillai','sec',480,3,'',0]
+].map(([who,cid,e,y,id,proof])=>({who,cid,exp:e===null?null:day(e),iss:e===null?day(-420):day(e,-y),id,proof:!!proof}));
+
+// sample files
+const F=(name,cert,prov,id,iss,exp)=>({name,cert,prov,id,iss,exp});
+const samples={
+aws:{file:'aws-architect.pdf',label:'AWS certificate (PDF)',type:'cert',who:'Priya Nair',items:[{cert:certs[0].n,prov:certs[0].p,cat:'Cloud',id:'AWS-93852',iss:day(-6),exp:day(-6,3)}]},
+ccna:{file:'ccna-scan.png',label:'Blurry CCNA scan (PNG)',type:'cert',blur:1,shown:'Daniel Wong',who:'Danie1 Wong',unsure:1,items:[{cert:'CCNA',prov:'Cisco',cat:'Networking',id:'CSCO-14927',iss:day(-475),exp:day(-475,3)}]},
+cv:{file:'hafiz-resume.pdf',label:'Resume (PDF)',type:'cv',who:'Hafiz Osman',items:[
+ {cert:certs[2].n,prov:certs[2].p,cat:'Cloud',id:'',iss:day(-650),exp:day(-650,2)},{cert:'CCNA',prov:'Cisco',cat:'Networking',id:'',iss:day(-300),exp:day(-300,3)},{cert:'Professional Scrum Master I',prov:'Scrum.org',cat:'Project Management',id:'',iss:day(-800),exp:''}]},
+inv:{file:'invoice-2214.jpg',label:'Invoice, not a certificate (JPEG)',type:'inv',who:'Grace Tan',items:[{cert:'',prov:'',id:'',iss:'',exp:''}]},
+doc:{file:'my-certs.docx',label:'Word file (DOCX)'}
+};
+const f=(k,v,c='')=>`<span data-f="${k}" class="${c}">${esc(v)}</span>`;
+function paper(s,url){
+ if(url)return`<div class="paper"><img src="${esc(url)}" alt="Your uploaded file"></div>`;
+ const i=s.items[0],who=s.shown||s.who,tag='<span class="smp">Sample document</span>';
+ if(s.type==='cert')return`<div class="paper"><div class="cert ${s.blur?'blur':''}">${ros}${f('prov',i.prov)}<span>This certifies that</span>${f('name',who,'nm')}<span>has achieved</span>${f('cert',i.cert,'big')}<div class="row">${f('iss','Issued '+fmt(i.iss))}${f('exp','Expires '+fmt(i.exp))}</div><small>${f('id','Credential ID '+i.id)}</small>${tag}</div></div>`;
+ if(s.type==='cv')return`<div class="paper"><div class="cv">${f('name',who,'nm')}<p>Infrastructure engineer, Kuala Lumpur</p><h4>Experience</h4><p>Senior engineer, 2022 to now. Runs the container platform and on-call rota for twelve internal services.</p><p>Network engineer, 2018 to 2022. Looked after office and data centre networks.</p><h4>Certifications</h4><ul>${s.items.map((x,n)=>`<li>${f('c'+n,x.cert+', '+x.prov+', '+par(x.iss).getFullYear())}</li>`).join('')}</ul><h4>Education</h4><p>BSc Computer Science, 2018</p><br>${tag}</div></div>`;
+ return`<div class="paper"><div class="cv"><div class="nm">Invoice 2214</div><h4>Bill to</h4><p>${f('name',who)}</p><h4>Items</h4><ul><li>Desk lamp, 2 units, RM 178.00</li><li>Monitor arm, 1 unit, RM 249.00</li><li>Delivery, RM 15.00</li></ul><h4>Total</h4><p>RM 442.00</p><br>${tag}</div></div>`;
+}
+
+// ---- drop flow
+let run=0,cur=null,queue=[],total=0;
+const stage=$('stage'),wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,250):ms));
+const show=h=>{stage.innerHTML=h;scrollTo(0,0);stage.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})};
+const count=()=>total>1?`<p style="margin-bottom:10px">File ${total-queue.length} of ${total}</p>`:'';
+function idle(err=''){run++;if(cur?.url)URL.revokeObjectURL(cur.url);cur=null;queue=[];total=0;
+ show(`<div class="idle"><div><h1 tabindex="-1">Drop your certificates here</h1><p class="lead">Add a certificate, or a resume that lists several. The AI reads the details, you check them, and they join the team list.</p><div role="alert">${err?`<p class="err">${esc(err)}</p>`:''}</div></div>
+ <div style="position:relative"><input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg"><label class="zone" for="file" id="zone">${ros}<b>Drop files or choose from your device</b><span>PDF, PNG or JPEG. Images are turned into PDFs.</span><span class="btn">Choose files</span></label></div></div>
+ <div class="samples"><p>No file handy? Try one of these samples.</p><div>${Object.entries(samples).map(([k,s])=>`<button data-s="${k}">${s.label}</button>`).join('')}</div></div>`)}
+const okType=n=>/\.(pdf|png|jpe?g)$/i.test(n);
+function take(files){files=[...files];if(!files.length)return;const bad=files.filter(x=>!okType(x.name)),good=files.filter(x=>okType(x.name));
+ if(!good.length)return idle(`${bad.map(x=>x.name).join(', ')} can’t be added. Only PDF, PNG and JPEG files are accepted.`);
+ queue=good.map(x=>({...structuredClone(/resume|cv|curriculum/i.test(x.name)?samples.cv:samples.aws),file:x.name,real:1,url:/\.pdf$/i.test(x.name)?'':URL.createObjectURL(x)}));
+ total=queue.length;skipped=bad.map(x=>x.name);next()}
+let skipped=[];
+function next(){if(cur?.url)URL.revokeObjectURL(cur.url);cur=null;if(!queue.length)return idle();process(queue.shift())}
+async function process(s){
+ const me=++run,live=()=>me===run;cur=s;const ext=s.file.split('.').pop().toUpperCase(),img=ext!=='PDF';
+ s.pdf=s.file.replace(/\.[^.]+$/,'.pdf');
+ show(`<div class="send">${count()}<h1 tabindex="-1" id="sh">Sending your file</h1><div class="chute"><div class="sheet" id="sheet"><em id="ext">${esc(ext)}</em><small>${esc(s.file)}</small></div></div><div class="bar"><i id="bi"></i></div><p id="st" role="status">Uploading ${esc(s.file)}</p>${skipped.length?`<p class="err">Skipped ${esc(skipped.join(', '))}. Only PDF, PNG and JPEG files are accepted.</p>`:''}<button class="btn alt" data-a="cancel">Cancel</button></div>`);
+ skipped=[];await wait(150);if(!live())return;$('bi').style.width=img?'40%':'60%';await wait(1100);if(!live())return;
+ if(img){$('sh').textContent='Turning it into a PDF';$('st').textContent=`${s.file} becomes ${s.pdf}`;$('sheet').classList.add('pdf');$('ext').textContent='PDF';$('sheet').querySelector('small').textContent=s.pdf;$('bi').style.width='75%';await wait(1500);if(!live())return}
+ $('sheet').classList.add('go');$('bi').style.width='100%';await wait(1150);if(!live())return;
+ await reading(s,live)}
+async function reading(s,live){
+ const i=s.items[0],cv=s.type==='cv',NF='Not found';
+ const rows=cv?[['name','Name',s.who],...s.items.map((x,n)=>['c'+n,'Certification '+(n+1),x.cert+', '+x.prov])]
+ :[['prov','Provider',i.prov],['name','Name',s.who],['cert','Certification',i.cert],['iss','Issue date',fmt(i.iss)],['exp','Expiry date',fmt(i.exp)],['id','Credential ID',i.id]];
+ show(`${count()}<div class="read">${paper(s,s.url)}<div><h2 tabindex="-1" id="rh">The AI is reading your page</h2><p>${esc(s.pdf)}</p>${s.real?'<p style="margin-top:8px;color:#ffc4b0">This is a mockup, so the details shown are samples, not read from your file.</p>':''}<ul class="found" id="fd">${rows.map(r=>`<li class="wait"><span>${r[1]}</span><b>Looking…</b></li>`).join('')}</ul><div id="after" role="alert"></div><div class="acts" id="ca"><button class="btn alt" data-a="cancel">Cancel</button></div></div></div>`);
+ const p=stage.querySelector('.paper');p.insertAdjacentHTML('beforeend','<div class="beam" id="beam"></div>');const beam=$('beam');
+ const to=y=>beam.style.transform=`translateY(${y}px)`;
+ await wait(700);if(!live())return;
+ to(p.clientHeight);await wait(900);if(!live())return;to(0);await wait(650);if(!live())return;
+ for(let n=0;n<rows.length;n++){const[k,,v]=rows[n],el=p.querySelector(`[data-f="${k}"]`);
+  const b=el?.getBoundingClientRect(),q=p.getBoundingClientRect();to(el?b.bottom-q.top+4:q.height*(n+1)/(rows.length+1));
+  await wait(600);if(!live())return;const li=$('fd').children[n];
+  if(el&&v)el.classList.add('hit');li.className=v?'in':'no';li.lastChild.textContent=v||NF;await wait(330);if(!live())return}
+ to(p.clientHeight+80);
+ const miss=[[s.who,'the person’s name'],[i.cert,'a certification name'],[i.prov,'a certification provider']].filter(x=>!x[0]).map(x=>x[1]);
+ if(miss.length){$('rh').textContent='The AI has finished reading';$('ca').hidden=true;$('after').innerHTML=`<div class="block"><h2>This file was blocked</h2><p>It doesn’t look like a certification. The AI couldn’t find:</p><ul>${miss.map(x=>`<li>${x}</li>`).join('')}</ul><p>Nothing was added to the list.</p><div class="acts"><button class="btn" data-a="next">${queue.length?'Go to the next file':'Try another file'}</button></div></div>`;$('after').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});return}
+ $('rh').textContent='Got it. Now check the details';await wait(1000);if(live())check()}
+function check(){const s=cur,cv=s.type==='cv';
+ const nameF=`<label class="f full">Name<input id="who" list="people" value="${esc(s.who)}" autocomplete="off">${s.unsure?'<small class="q">The scan was blurry here. Please check the spelling.</small>':''}<span class="e" id="who-e"></span></label>`;
+ const item=(x,n)=>{const I=(k,l,t='text',more='')=>`<label class="f">${l}<input id="${k}${n}" data-n="${n}" data-k="${k}" type="${t}" value="${esc(x[k])}" ${more}><span class="e" id="${k}${n}-e"></span></label>`;
+ return`<fieldset id="fs${n}">${cv?`<div class="fh"><h3>Certification ${n+1}</h3><button type="button" class="lk" data-rm="${n}">Leave out</button></div>`:''}<div class="grid"><div class="full">${I('cert','Certification name','text','list="certn" autocomplete="off"')}</div>${I('prov','Provider')}<label class="f">Category<select id="cat${n}" data-n="${n}" data-k="cat">${CATS.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${I('iss','Issue date (optional)','date')}<div>${I('exp','Expiry date','date',x.never?'disabled':'')}<label class="tick"><input type="checkbox" id="never${n}" data-n="${n}" data-k="never" ${x.never?'checked':''}>No expiry</label></div><div class="full">${I('id','Credential ID (optional)')}</div></div></fieldset>`};
+ show(`${count()}<form class="panel" id="cf" novalidate><h2 tabindex="-1">Check the details before adding</h2><p class="note">${cv?'These came from a resume, so they’ll be marked “No certificate yet” until the certificate itself is dropped in.':'Correct anything the AI got wrong. Nothing is added until you confirm.'}${s.real?' This is a mockup, so these are sample details, not read from your file.':''}</p><div class="check"><div>${paper(s,s.url)}<p style="margin-top:10px;color:var(--soft);font-size:15px">Stored as ${esc(s.pdf)}</p></div><div><div class="grid">${nameF}</div>${s.items.map((x,n)=>x.out?'':item(x,n)).join('')}<div class="acts"><button class="btn">Add to the list</button><button type="button" class="btn alt" data-a="next">Discard this file</button></div></div></div></form>`)}
+function validate(){let first;const bad=(id,m)=>{const el=$(id),e=$(id+'-e');e.textContent=m;el.setAttribute('aria-invalid',!!m);if(m&&!first)first=el};
+ bad('who',cur.who.trim()?'':'Enter the person’s name.');
+ cur.items.forEach((x,n)=>{if(x.out)return;bad('cert'+n,x.cert.trim()?'':'Enter the certification name.');bad('prov'+n,x.prov.trim()?'':'Enter the provider.');
+ bad('exp'+n,x.exp||x.never?(x.exp&&!x.never&&x.iss&&x.exp<x.iss?'Expiry can’t be before the issue date.':''):'No expiry date was found. Enter one or tick “No expiry”.')});
+ first?.focus();return!first}
+const same=(a,b)=>a.trim().replace(/\s+/g,' ').toLowerCase()===b.trim().replace(/\s+/g,' ').toLowerCase();
+function add(){const proof=cur.type!=='cv',out=[],known=holds.find(h=>same(h.who,cur.who)),who=known?known.who:cur.who.trim();
+ cur.items.filter(x=>!x.out).forEach(x=>{let c=certs.find(c=>same(c.n,x.cert)&&same(c.p,x.prov));
+ if(!c){c={id:'n'+certs.length,n:x.cert.trim(),p:x.prov.trim(),about:'New to the registry. In the real app, the AI would draft a short description here for someone to approve.'};certs.push(c)}
+ c.c=x.cat;const rec={who,cid:c.id,iss:x.iss,exp:x.never?null:x.exp,id:x.id.trim(),proof},old=holds.find(h=>h.cid===c.id&&h.who===who);let m;
+ if(!old){holds.push(rec);m=proof?'Added with its certificate':'Added, no certificate yet'}
+ else if(proof){m=old.proof?'Updated with the newer certificate':'Certificate is now on file';if(old.proof&&old.exp&&rec.exp&&rec.exp<old.exp)m='Already listed with a later expiry date, so nothing changed';else Object.assign(old,rec)}
+ else m='Already listed, so nothing changed';
+ out.push([c.n,m])});
+ paint();const more=queue.length;
+ show(`<div class="panel done"><h2 tabindex="-1">${esc(who)}’s details are saved</h2><ul>${out.map(o=>`<li><b>${esc(o[0])}</b><span>${o[1]}</span></li>`).join('')}</ul><div class="acts">${more?`<button class="btn" data-a="next">Go to the next file</button>`:`<a class="btn" href="#certifications" style="text-decoration:none">See the list</a><button class="btn alt" data-a="next">Drop another file</button>`}</div></div>`)}
+stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){const s=samples[b.dataset.s];if(!s.items)return idle(`${s.file} can’t be added. Only PDF, PNG and JPEG files are accepted.`);queue=[structuredClone(s)];total=1;next()}
+ if(b.dataset.a==='cancel')idle();if(b.dataset.a==='next')next();
+ if(b.dataset.rm){cur.items[b.dataset.rm].out=1;if(cur.items.every(x=>x.out))next();else{$('fs'+b.dataset.rm).remove();$('who').focus()}}});
+stage.addEventListener('input',e=>{const t=e.target;if(t.id==='who')cur.who=t.value;const{n,k}=t.dataset;if(!k)return;cur.items[n][k]=k==='never'?t.checked:t.value;if(k==='never'){$('exp'+n).disabled=t.checked;if(t.checked){$('exp'+n).value=cur.items[n].exp='';$('exp'+n+'-e').textContent='';$('exp'+n).removeAttribute('aria-invalid')}}});
+stage.addEventListener('change',e=>{if(e.target.id==='file')take(e.target.files)});
+stage.addEventListener('submit',e=>{e.preventDefault();if(validate())add()});
+addEventListener('dragover',e=>{e.preventDefault();$('zone')?.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('zone')?.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();$('zone')?.classList.remove('over');if($('zone')&&!$('drop').hidden)take(e.dataTransfer.files)});
+
+// ---- list
+let cat='All';
+const byId=id=>certs.find(c=>c.id===id),dl=n=>`${n} ${n===1?'day':'days'}`;
+function paint(){
+ const a=holds.filter(h=>h.exp).map(h=>({...h,n:left(h.exp),c:byId(h.cid)})).filter(h=>h.n<=SOON).sort((x,y)=>x.n-y.n),so=a.filter(h=>h.n>=0),go=a.filter(h=>h.n<0);
+ const row=h=>`<li><button data-c="${h.cid}" class="${h.n<=URGENT?'u':''}"><div class="n">${h.n<0?'Expired':h.n===0?'Today':h.n+` <small>${h.n===1?'day':'days'} left</small>`}</div><div><b>${esc(h.who)}</b><span>${esc(h.c.n)}</span></div><div class="t">${h.n<0?'':`<div class="m"><i style="width:${Math.max(3,h.n/SOON*100)}%"></i></div>`}<span>${h.n<0?dl(-h.n)+' ago, ':'Expires '}${fmt(h.exp)}</span></div></button></li>`;
+ $('soon').innerHTML=so.map(row).join('')||'<li>Nothing expires in the next 90 days.</li>';$('gone').innerHTML=go.map(row).join('');$('eh').hidden=$('gone').hidden=!go.length;
+ $('nb').textContent=a.length;$('nb').hidden=!a.length;$('nb').setAttribute('aria-label',a.length+' need recertifying');
+ $('people').innerHTML=[...new Set(holds.map(h=>h.who))].sort().map(x=>`<option value="${esc(x)}">`).join('');$('certn').innerHTML=certs.map(c=>`<option value="${esc(c.n)}">`).join('');
+ const v=$('pv').value;$('pv').innerHTML='<option value="">All providers</option>'+[...new Set(certs.map(c=>c.p))].sort().map(p=>`<option>${esc(p)}</option>`).join('');$('pv').value=v;filter()}
+function filter(){const q=$('q').value.trim().toLowerCase(),p=$('pv').value;
+ const m=certs.filter(c=>(!p||c.p===p)&&(!q||(c.n+' '+c.p).toLowerCase().includes(q)||holds.some(h=>h.cid===c.id&&h.who.toLowerCase().includes(q))));
+ $('tabs').innerHTML=['All',...CATS].map(c=>`<button data-t="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} ${c==='All'?m.length:m.filter(x=>x.c===c).length}</button>`).join('');
+ $('groups').innerHTML=CATS.filter(c=>cat==='All'||c===cat).map(c=>{const l=m.filter(x=>x.c===c);return l.length?`<section class="grp"><h2>${esc(c)}</h2>${l.map(x=>{const h=holds.filter(h=>h.cid===x.id),r=h.filter(h=>h.exp&&left(h.exp)<=SOON).length;return`<button class="ct" data-c="${x.id}"><div><b>${esc(x.n)}</b><span>${esc(x.p)}</span></div><span class="h">${h.map(h=>esc(h.who)+(h.proof?'':' (no certificate yet)')).join(', ')}</span><span class="c">${h.length} ${h.length===1?'person':'people'}${r?`<small>${r} to renew</small>`:''}</span></button>`}).join('')}</section>`:''}).join('')||'<p class="none">No certifications match. Try another category, provider or search.</p>'}
+function open(id){const c=byId(id),h=holds.filter(h=>h.cid===id);
+ $('dlg').innerHTML=`<div class="ox dh">${ros}<button class="btn alt" data-x>Close</button><h2 id="dt">${esc(c.n)}</h2><p>${esc(c.p)}, ${esc(c.c)}</p></div><div class="db"><h3>What it’s for</h3><p>${esc(c.about)}</p><h3>Who has it</h3>${h.map(h=>{const n=h.exp?left(h.exp):null,w=n!==null&&n<=SOON;return`<div class="hd"><div><b>${esc(h.who)}</b><span class="tag ${h.proof?'':'no'}">${h.proof?'Certificate on file':'No certificate yet'}</span></div><dl><div style="display:block"><dt>Issued</dt><dd>${fmt(h.iss)||'Not given'}</dd></div><div style="display:block"><dt>Expires</dt><dd class="${w?'w1':''}">${h.exp?fmt(h.exp):'No expiry'}${w?`<br>${n<0?'Expired':n===0?'Today':dl(n)+' left'}`:''}</dd></div><div style="display:block"><dt>Credential ID</dt><dd>${esc(h.id)||'Not given'}</dd></div></dl></div>`}).join('')}</div>`;$('dlg').showModal();$('dlg').scrollTop=0}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.c)open(b.dataset.c);if(b?.dataset.t){cat=b.dataset.t;filter();[...$('tabs').children].find(x=>x.dataset.t===cat).focus()}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('[data-x]'))$('dlg').close()});
+$('q').addEventListener('input',filter);$('pv').addEventListener('change',filter);
+function route(){const l=location.hash==='#certifications';$('list').hidden=!l;$('drop').hidden=l;$('nl').toggleAttribute('aria-current',l);$('nd').toggleAttribute('aria-current',!l);if(!l&&stage.querySelector('.done'))next();scrollTo(0,0)}
+addEventListener('hashchange',route);
+idle();paint();route();
+}
+</script>
+</body>
+</html>
