@@ -11,7 +11,7 @@ from score import score_file
 
 L = lambda *t: [dict(text=x, x=0, y=i * 40, w=300, h=20) for i, x in enumerate(t)]
 D = lambda *t, hidden="": dict(pages=[dict(turn=0, lines=L(*t))], hidden_text=hidden, seconds=0)
-P = lambda **k: {**dict(earned=0.0, resume=0.0, paperwork=0.0, failed=0.0, course_only=0.0), **k}
+P = lambda **k: {**dict(earned=0.0, resume=0.0, paperwork=0.0, failed=0.0, course_only=0.0, writing_about=0.0), **k}
 
 
 @pytest.mark.parametrize("text,want", [
@@ -44,8 +44,15 @@ def test_no_id_leaves_the_computer(folder, answers):
 
 @pytest.mark.parametrize("p,want", [
     (P(earned=.97), "certificate"), (P(resume=.95), "resume"), (P(failed=.98), "block"), (P(paperwork=.95), "block"), (P(), "block"),
-    (P(earned=.5), "person"), (P(earned=.95, paperwork=.95), "person"), (P(earned=.95, failed=.4), "person"), (P(course_only=.95), "person"), (P(earned=.95, course_only=.6), "person")])
+    (P(earned=.5), "person"), (P(earned=.95, paperwork=.95), "person"), (P(earned=.95, failed=.4), "person"), (P(course_only=.95), "person"), (P(earned=.95, course_only=.6), "person"),
+    (P(earned=.97, paperwork=.15, failed=.15, course_only=.15, writing_about=.15), "certificate"), (P(earned=.97, paperwork=.3), "person"), (P(earned=.3), "person"),
+    (P(earned=.98, writing_about=.95), "block"), (P(earned=.98, writing_about=.5), "person"), (P(resume=.95, writing_about=.95), "person"),
+    (P(earned=.98, resume=.95), "resume"), (P(resume=.95, failed=.5, paperwork=.5), "resume"), (P(resume=.95, paperwork=.95), "person")])
 def test_route(p, want): assert jev.route(p)[0] == want
+
+
+def test_a_known_certification_is_not_only_a_course():
+    assert jev.route(P(earned=.95, course_only=.6), known=True)[0] == "certificate" and jev.route(P(earned=.8, course_only=.6), known=True)[0] == "person"
 
 
 def test_redact():

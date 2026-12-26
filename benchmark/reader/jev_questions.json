@@ -2,19 +2,19 @@
  "status": "DRAFT, waiting for review",
  "questions": {
   "earned": {
-   "instructions": "Does this document state that a named person has earned a professional certification or credential?",
-   "true": "It is the certificate or credential itself: it names the person, names the certification, and says it was awarded, earned or achieved.",
-   "false": "It only mentions a certification, for example in an invoice, a booking, an exam report, a job history or a study plan."
+   "instructions": "Does this document state that the person it was issued to has earned a professional certification or credential?",
+   "true": "It is the certificate or credential itself, or a letter or record that confirms it: it names the person and the certification, and says that the person was awarded, earned or achieved it, or passed the exam or assessment for it.",
+   "false": "It mentions no certification, or only mentions one, for example in an invoice, a booking, a failed exam report, a practice test, a job history, a study plan, or a course that prepares for it. A school or university degree is not a certification."
   },
   "resume": {
    "instructions": "Is this a resume or CV that lists at least one certification the person already holds?",
-   "true": "A resume with at least one named certification shown as completed.",
-   "false": "Not a resume, or a resume that only lists tools, skills, or certifications still being studied for."
+   "true": "A resume with at least one named certification that was completed, or that is listed under a heading for certifications.",
+   "false": "Not a resume, for example a certificate, or a resume that only lists tools, skills, or certifications still being studied for."
   },
   "paperwork": {
    "instructions": "Is this only paperwork around an exam, course or event, rather than proof of a certification?",
-   "true": "An invoice, receipt, exam booking, study plan, or an attendance or participation certificate.",
-   "false": "A certification that was awarded, or a resume."
+   "true": "An invoice, receipt, exam booking, practice test, study plan, course brochure, job advert, or an attendance or participation certificate.",
+   "false": "A certification that was awarded, even if the page also describes the course or exam passed for it, or a resume."
   },
   "failed": {
    "instructions": "Does this document say the person failed, did not pass, or was not awarded the certification?",
@@ -24,8 +24,13 @@
   "course_only": {
    "instructions": "Does this document only show that someone finished a course, with no named professional certification?",
    "true": "It names a course, class or lesson that was completed, and no professional certification.",
-   "false": "It names a professional certification. The title 'Certificate of Completion' alone does not make it a course."
+   "false": "It names a professional certification. The title 'Certificate of Completion' alone does not make it a course. Also false when it isn't about finishing a course, for example a resume or an invoice."
+  },
+  "writing_about": {
+   "instructions": "Is this a news item, article, newsletter or announcement about someone's certification, instead of the document that proves it?",
+   "true": "It was written to tell other readers that someone was certified, for example a newsletter, a news story, a blog, a social media post or an announcement.",
+   "false": "It is the proof itself: a certificate, badge, letter or record, even as a photo or inside a screenshot of a chat or an app. Also false for the person's own resume and for anything else that isn't news."
   }
  },
- "cutoffs": {"yes": 0.9, "no": 0.1}
+ "cutoffs": {"yes": 0.9, "no": 0.25}
 }

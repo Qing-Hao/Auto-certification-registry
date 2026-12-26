@@ -1,5 +1,6 @@
 """Gate 1: asks Jev what kind of document this is. Our own cut-offs make the decision."""
 import json, os, re
+from datetime import date
 from pathlib import Path
 
 from . import ocr, rules
@@ -33,19 +34,21 @@ def questions():
     return {k: Noul(instructions=q["instructions"], criteria={"true": q["true"], "false": q["false"]}) for k, q in SETTINGS["questions"].items()}
 
 
-def route(p, cutoffs=None):
-    """Turns the five probabilities into certificate, resume, block or person, with a reason."""
-    c = cutoffs or SETTINGS["cutoffs"]
-    yes, no = (lambda k: p[k] >= c["yes"]), (lambda k: p[k] <= c["no"])
-    good = yes("earned") or yes("resume")
-    if not good:
+def route(p, known=False):
+    """What to do with the file, and why. `known`: a certification from our catalogue was awarded, so it isn't only a course."""
+    cut = SETTINGS["cutoffs"]
+    yes, no = (lambda k: p[k] >= cut["yes"]), (lambda k: p[k] <= cut["no"])
+    if yes("writing_about") and not yes("resume"): return "block", "it is writing about a certification, not the certificate"
+    if not yes("earned") and not yes("resume"):
         for k, why in (("failed", "the exam was not passed"), ("paperwork", "it is paperwork, not a certification")):
             if yes(k): return "block", why
         if no("earned") and no("resume") and no("course_only"): return "block", "it doesn't show a certification"
         return "person", "not sure what this is"
+    if not no("writing_about"): return "person", "it may only be writing about a certification"
+    if yes("resume"):  # a resume may mention a failed or booked exam, so only a clear yes counts against it
+        return ("person", "the answers disagree") if yes("failed") or yes("paperwork") else ("resume", None)
     if not (no("failed") and no("paperwork")): return "person", "the answers disagree"
-    if yes("resume") and not yes("earned"): return "resume", None
-    if not no("course_only"): return "person", "it may only be a course"
+    if not known and not no("course_only"): return "person", "it may only be a course"
     return "certificate", None
 
 
@@ -54,8 +57,12 @@ class Reader:
         from typesafe_sdk import TypeSafeClient
         self.client, self.model = TypeSafeClient(timeout=30), os.environ.get("JEV_MODEL", "jev-latest")
 
+    def ask(self, text, questions):
+        # Without today's date, Jev takes a recent certification for one that is still planned.
+        return self.client.system_one(state={"todays_date": date.today().isoformat(), "document_text": text}, questions=questions, model=self.model)
+
     def __call__(self, doc, path):
-        r = self.client.system_one(state={"document_text": redact(ocr.text(doc))}, questions=questions(), model=self.model)
+        r = self.ask(redact(ocr.text(doc)), questions())
         p = {k: round(a.noul, 4) for k, a in r.nouls.items()}
         kind, reason = route(p)
         result = rules.extract(doc, kind if kind in ("certificate", "resume") else None)

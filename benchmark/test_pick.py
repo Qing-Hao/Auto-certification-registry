@@ -38,8 +38,8 @@ def options(doc):
 
 @pytest.fixture
 def jev_stub(monkeypatch):
-    """A local server that answers with `stub.picks` and `stub.yes`; anything not mentioned is 'none of these' or no."""
-    stub = SimpleNamespace(picks={}, yes={"earned": .97}, sure=.97, bodies=[])
+    """A local server that answers with `stub.picks` and `stub.yes`; anything not mentioned is 'none of these' or no. Picks in `stub.unsure` get 0.5."""
+    stub = SimpleNamespace(picks={}, yes={"earned": .97}, sure=.97, unsure=set(), bodies=[])
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_POST(self):
@@ -48,7 +48,8 @@ def jev_stub(monkeypatch):
             for k, q in json.loads(raw)["questions"].items():
                 if q["type"] == "noul": answers[k] = dict(type="noul", noul=stub.yes.get(k, .01)); continue
                 choice = stub.picks.get(k, pick.NONE); assert choice in q["criteria"] and pick.NONE in q["criteria"]
-                answers[k] = dict(type="choice", choice=choice, confidence=stub.sure, probabilities={o: stub.sure if o == choice else 0.0 for o in q["criteria"]})
+                sure = .5 if k in stub.unsure else stub.sure
+                answers[k] = dict(type="choice", choice=choice, confidence=sure, probabilities={o: sure if o == choice else 0.0 for o in q["criteria"]})
             data = json.dumps(dict(model="jev-test", usage=dict(input_tokens=900, output_tokens=5), answers=answers)).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
     s = HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -131,8 +132,14 @@ def test_not_a_full_date(text): assert not pick.find_dates(text)
 @pytest.mark.parametrize("text,want", [
     ("Let it be known that Benedict Ooi Chin Huat, having met", "Benedict Ooi Chin Huat"), ("THIS IS TO CERTIFY THAT LEE CHUN KIT HAS SUCCESSFULLY COMPLETED", "LEE CHUN KIT"),
     ("Mr. Muthu a/l Raman", "Muthu a/l Raman"), ("Learner: KUMAR S/O RAJAN", "KUMAR S/O RAJAN"), ("Awarded to Marcus Anak Jelani on 4 May 2026", "Marcus Anak Jelani"),
-    ("Mohd. Hafiz bin Md. Noor", "Mohd. Hafiz bin Md. Noor"), ("presented to Tan Bee On", "Tan Bee On"), ("PriscillaWong", "Priscilla Wong")])
+    ("Mohd. Hafiz bin Md. Noor", "Mohd. Hafiz bin Md. Noor"), ("presented to Tan Bee On", "Tan Bee On"), ("PriscillaWong", "Priscilla Wong"),
+    ("SyarifahNadhirahbinti SyedOmar", "Syarifah Nadhirah binti Syed Omar"), ("Muthua/l Raman", "Muthu a/l Raman"), ("RonaldMcDonald", "Ronald McDonald"), ("Mary-Ann D'Cruz", "Mary-Ann D'Cruz"),
+    ("Name: Loh Wen Xuan,Patrick", "Loh Wen Xuan, Patrick"), ("Loh Wen Xuan, Patrick", "Loh Wen Xuan"), ("OOI, SHEREEN", "OOI, SHEREEN")])
 def test_names(text, want): assert want in [v for _, _, v in pick.find_names(text)]
+
+
+@pytest.mark.parametrize("text", ["Ann Lee, PMP", "Ann Lee, Head of Training"])
+def test_a_title_is_not_part_of_the_name(text): assert [v for _, _, v in pick.find_names(text)] == ["Ann Lee"]
 
 
 @pytest.mark.parametrize("text,private", [
@@ -156,7 +163,7 @@ def test_request_and_result(jev_stub):
     assert (r["outcome"], r["name"], r["tokens"], r["flags"], r["model"]) == ("read", "Farid Hakimi", [900, 5], [], "jev-test")
     assert r["items"] == [dict(certification="Dynatrace Associate", provider="Dynatrace", issued="2026-05-14", expires="2028-05-14", credential_id="DT-AS-204817")]
     body = json.loads(jev_stub.bodies[0])
-    assert set(jev.SETTINGS["questions"]) < set(body["questions"]) and set(body["state"]) == {"document_text"} and body["model"] == "jev-latest"
+    assert set(jev.SETTINGS["questions"]) < set(body["questions"]) and set(body["state"]) == {"document_text", "todays_date"} and body["model"] == "jev-latest"
     assert set(r) == {"outcome", "reason", "name", "items", "flags", "evidence", "kind", "answers", "model", "tokens"}
 
 
@@ -164,6 +171,13 @@ def test_unsure_picks_are_never_silent(jev_stub):
     jev_stub.picks, jev_stub.sure = FARID, .6
     r = pick.Reader()(D(CERT), None)
     assert r["outcome"] == "help" and "name" in r["reason"] and r["name"] == "Farid Hakimi" and r["items"][0]["issued"] == "2026-05-14" and {"confirm_expiry", "check_id"} <= set(r["flags"])
+
+
+def test_course_wording_only_matters_for_an_unknown_certification(jev_stub):
+    jev_stub.picks, jev_stub.yes = FARID, dict(earned=.97, course_only=.6)
+    assert pick.Reader()(D(CERT), None)["outcome"] == "read"
+    jev_stub.picks = {**FARID, "certification_1": pick.NONE}
+    assert pick.Reader()(D(CERT), None)["outcome"] == "help"
 
 
 def test_new_certification_needs_a_person(jev_stub):
@@ -185,6 +199,13 @@ def test_pages_that_belong_together(jev_stub):
     assert r["outcome"] == "read" and len(r["items"]) == 1 and r["items"][0]["expires"] == "2028-05-14" and r["items"][0]["credential_id"] == "DT-AS-204817"
     jev_stub.yes = {"earned": .97, "new_certificate_2": .5}
     assert pick.Reader()(D(front, back), None)["outcome"] == "help"
+
+
+def test_resume_wins_and_ignores_certificate_picks(jev_stub):
+    page = D(("Shalini Devi", "Certifications", "Dynatrace Associate, 2026", "Automation Pro I, 2027"))
+    jev_stub.picks, jev_stub.yes, jev_stub.unsure = dict(name_1="Shalini Devi"), dict(resume=.97, earned=.97, held_1=.97, held_2=.97), {"certification_1"}
+    r = pick.Reader()(page, None)
+    assert (r["outcome"], r["kind"], len(r["items"])) == ("read", "resume", 2)
 
 
 def test_resume_with_an_unsure_certification(jev_stub):

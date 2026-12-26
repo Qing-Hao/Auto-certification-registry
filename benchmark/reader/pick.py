@@ -176,6 +176,8 @@ provider qualification recipient ref reference registrar requirement requirement
 training type vice
 monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri
 academy bhd company corporation foundation inc institute limited llc ltd plt sdn university""".split())
+PREFIXES = "Mc Mac Fitz De Del Di Da Du La Le Van Von El Al Jo".split()  # McDonald and DeSouza are one word
+GLUED = re.compile(r"(?<=[^\W\d_])(?=(?i:binti|[as]/[lpo]|d/o)\b)|(?<=[a-z])(?=[A-Z])")
 KNOWN = [rules.words(n) for c in rules.CATALOG for n in (c["name"], *c.get("codes", []))]
 PROVIDER = re.compile(rf"\b({'|'.join({re.escape(c['provider']) for c in rules.CATALOG})})\b", re.I)
 
@@ -185,23 +187,33 @@ def in_catalogue(s):
     return any(w == k[i:i + len(w)] for k in KNOWN for i in range(len(k) - len(w) + 1))
 
 
+def tidy_name(s):
+    """The name with single spaces, and with words that OCR stuck together taken apart: SyedOmar becomes Syed Omar."""
+    out, *rest = GLUED.split(re.sub(r"\s*,\s*", ", ", " ".join(s.split())).strip(" .,"))
+    for part in rest: out += part if re.split(r"\W", out)[-1] in PREFIXES else " " + part
+    return out
+
+
 def find_names(text):
-    """Every run of capitalised words, and single words that have a line to themselves."""
+    """Every run of capitalised words, two runs joined by a comma ("Ooi, Shereen"), and single words that have a line to themselves."""
     text = PROVIDER.sub(lambda m: "|" * len(m[0]), without_dates(text))
     words = list(re.finditer(r"\[\w*\]|[^\s|•·,;:()\[\]\"“”!?*]+|[^\s]", text))
     plain = lambda m: re.sub(r"['’]s$", "", m[0]).strip(".'‘’").lower()
     capital = lambda m: m[0].lstrip("'‘’")[:1].isupper() and bool(NAME_WORD.fullmatch(m[0]))
-    spans = set()
+    runs = set()
     for stops in (NOT_NAMES, NOT_NAMES - COULD_BE_NAMES):
         run = []
         for m in [*words, None]:
             if m and (capital(m) and plain(m) not in stops or run and LINKING.fullmatch(m[0])): run.append(m)
             if not m or not run or run[-1] is not m or re.search(r"['’]s$", m[0]) or m[0].endswith(".") and len(plain(m)) > 4:  # the run ends here
                 while run and not capital(run[-1]): run.pop()
-                if 2 <= len(run) <= 10 or run and len(words) == 1 and len(plain(run[0])) > 2: spans.add((run[0].start(), run[-1].end() - (2 if re.search(r"['’]s$", run[-1][0]) else 0)))
+                if 1 <= len(run) <= 10: runs.add((run[0].start(), run[-1].end() - (2 if re.search(r"['’]s$", run[-1][0]) else 0)))
                 run = []
+    spans = {(a, b) for a, b in runs if " " in tidy_name(text[a:b]) or len(words) == 1 and b - a > 2}
+    # Letters after a name in ordinary case, such as "Ann Lee, PMP", are a title and not a name.
+    spans |= {(a, d) for a, b in runs for c, d in runs if re.fullmatch(r"\s*,\s*", text[b:c]) and text[a:b].isupper() == text[c:d].isupper()}
     for start, end in sorted(spans):
-        if not in_catalogue(text[start:end]): yield start, end, rules.tidy_name(text[start:end])
+        if not in_catalogue(text[start:end]): yield start, end, tidy_name(text[start:end])
 
 # ---------- candidates
 def prepare(doc):
@@ -350,13 +362,13 @@ class Reader(jev.Reader):
     def __call__(self, doc, path):
         pages, ids = prepare(doc)
         found = [candidates(lines, ids) for lines in pages]
-        r = self.client.system_one(state={"document_text": document_text(pages)}, questions=questions(found), model=self.model)
+        r = self.ask(document_text(pages), questions(found))
         p = {k: round(a.noul, 4) for k, a in r.nouls.items()}
         chosen = {k: (a.choice, round(a.probabilities[a.choice], 4)) for k, a in r.choices.items()}
         # A field without candidates was not asked about, which counts as a sure "none".
         picks = [{f: (page[f].get(choice), sure) for f in FIELDS for choice, sure in [chosen.get(f"{f}_{n}", (NONE, 1))]} for n, page in enumerate(found, 1)]
 
-        kind, reason = jev.route(p)
+        kind, reason = jev.route(p, known=any(page["certification"][0] for page in picks))
         is_resume = kind == "resume" or kind != "certificate" and p["resume"] > p["earned"]
         result, unsure = resume(found, picks, p) if is_resume else certificates(pages, picks, p, doc["hidden_text"])
         outcome = "block" if kind == "block" else "help" if kind == "person" or unsure else rules.finish(result)
