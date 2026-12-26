@@ -76,7 +76,7 @@ Restart the server after a change. To check that nothing else got worse, run the
 
 ```mermaid
 flowchart TD
-    A[File dropped in] --> G0{Gate 0: code<br/>Right type, readable, not a duplicate?}
+    A[File dropped in] --> G0{Gate 0: code<br/>Right type and size, and can it be opened?}
     G0 -- no --> R[Refused, with the reason]
     G0 -- yes --> O[Free OCR turns the page into text]
     O --> G1{Gate 1: Jev and our cut-offs<br/>Is it a certification?}
@@ -104,7 +104,7 @@ Each step does the work it is best at. Judging what a document *is*, and which v
 7. **Decision.** Our cut-offs turn the probabilities into read, blocked or unsure. Dates and periods such as "valid for 12 months" are worked out by code.
 8. **LLM, only when unsure.** The LLM gets the page picture. Its values count only if they are printed on the page, and it cannot let in a file that Jev doubts.
 9. **Person.** The page points at each value it found, and the person confirms or corrects it.
-10. **Saving.** The record goes into the database and the file is stored as PDF. A message over SSE tells every open page to refresh.
+10. **Saving.** The record goes into the database and the file is stored as PDF. If the person already has that certification, the entry is updated instead of added twice. A message over SSE tells every open page to refresh.
 
 In **LLM only**, steps 3 to 8 are replaced by one request with the page picture.
 
