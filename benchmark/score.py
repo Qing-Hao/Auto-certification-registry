@@ -44,7 +44,7 @@ def cost(results):
 
 def report(cases, folder):
     keys, table, notes = {c["id"]: c for c in cases}, [], []
-    for setup in ("rules", "jev", "llm"):
+    for setup in ("rules", "jev", "pick", "llm"):
         runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob(f"{setup}-*.json"))]
         runs = [[r for r in run if r["id"] in keys] for run in runs]
         if not runs or not runs[0]: continue

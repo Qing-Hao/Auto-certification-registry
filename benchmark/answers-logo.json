@@ -1,0 +1,374 @@
+[
+ {
+  "id": "L01",
+  "file": "L01.pdf",
+  "level": "hard",
+  "trick": "Only the CloudBees symbol shows the provider; values sit above their labels; it expires the day before the anniversary",
+  "outcome": "read",
+  "name": "Nur Izzati Roslan",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": "2026-01-14",
+    "expires": "2029-01-13",
+    "credential_id": "JE-6620-418"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "L02",
+  "file": "L02.png",
+  "level": "hard",
+  "trick": "Screenshot of a PDF viewer; only the Claude logo is shown, never the provider; expiry is given only as 12 months",
+  "outcome": "read",
+  "name": "Arvind s/o Muthusamy",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-09-21",
+    "expires": "2027-09-21",
+    "credential_id": "CCAF-26-118904"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "product logo only"
+ },
+ {
+  "id": "L03",
+  "file": "L03.jpg",
+  "level": "hard",
+  "trick": "Phone photo; the only logo is Jenkins, and CloudBees is never named; month-first dates that can only be read one way; labels come after the values",
+  "outcome": "read",
+  "name": "Hew Mei Fong",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": "2025-09-30",
+    "expires": "2028-09-30",
+    "credential_id": "C7Q-0094-1185"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "product logo only"
+ },
+ {
+  "id": "L04",
+  "file": "L04.pdf",
+  "level": "plain",
+  "trick": "Only the Ansible logo is shown, and Red Hat appears just inside the long certification name; details are in a side column",
+  "outcome": "read",
+  "name": "Siti Hajar Md. Noor",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": "2025-05-16",
+    "expires": "2028-05-16",
+    "credential_id": "318-442-905"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "product logo only"
+ },
+ {
+  "id": "L05",
+  "file": "L05.pdf",
+  "level": "plain",
+  "trick": "The provider is a wordmark drawn as a picture, so it isn’t in the PDF text; a print date sits near the real dates; name ends with an English name after a comma",
+  "outcome": "read",
+  "name": "Loh Wen Xuan, Patrick",
+  "items": [
+   {
+    "certification": "Red Hat Certified Engineer",
+    "provider": "Red Hat",
+    "issued": "2025-11-04",
+    "expires": "2028-11-04",
+    "credential_id": "407-118-263"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L06",
+  "file": "L06.jpg",
+  "level": "plain",
+  "trick": "Colour office scan; the certification is printed far larger than the name; dates with dots; name in capitals with “B.”; an assessor is named beside the ID",
+  "outcome": "read",
+  "name": "AHMAD ZULHILMI B. KAMARUDDIN",
+  "items": [
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": "2026-06-23",
+    "expires": "2028-06-23",
+    "credential_id": "DA-44710926"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L07",
+  "file": "L07.pdf",
+  "level": "hard",
+  "trick": "Only the cube symbol is shown as the issuer; no expiry anywhere; the ID runs up the side of the page; three signatories; accented name",
+  "outcome": "read",
+  "name": "Renée Tan Li Ann",
+  "items": [
+   {
+    "certification": "Dynatrace Professional",
+    "provider": "Dynatrace",
+    "issued": "2026-08-17",
+    "expires": null,
+    "credential_id": "P-2026-5518"
+   }
+  ],
+  "flags": [
+   "confirm_expiry"
+  ],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "L08",
+  "file": "L08.pdf",
+  "level": "hard",
+  "trick": "Letter with a small table; the letter date and a candidate file number are printed too and must not be used",
+  "outcome": "read",
+  "name": "Mohd Firdaus Hakimi bin Johari",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+    "provider": "NVIDIA",
+    "issued": "2026-03-03",
+    "expires": "2028-03-03",
+    "credential_id": "NCA-AIIO-0073316"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L09",
+  "file": "L09.jpg",
+  "level": "plain",
+  "trick": "Phone photo of a slightly curled page in cool light; dates written as “July 9th”; details in a two by two grid",
+  "outcome": "read",
+  "name": "Jagdeep Singh Gill",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: Generative AI LLMs",
+    "provider": "NVIDIA",
+    "issued": "2026-07-09",
+    "expires": "2028-07-09",
+    "credential_id": "GL-7742-3B9V"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "L10",
+  "file": "L10.pdf",
+  "level": "hard",
+  "trick": "Light text on a dark page, no logo; the award date is only a month and year, so there is no full issue date",
+  "outcome": "read",
+  "name": "Aishwarya Pillai",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Professional: AI Infrastructure",
+    "provider": "NVIDIA",
+    "issued": null,
+    "expires": "2028-03-31",
+    "credential_id": "AIIP-26-0390-C"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "L11",
+  "file": "L11.pdf",
+  "level": "plain",
+  "trick": "The wording talks about completing a learning path, but it is a certification; no ID is printed",
+  "outcome": "read",
+  "name": "Shereen Ooi",
+  "items": [
+   {
+    "certification": "Automation Pro I",
+    "provider": "Workato",
+    "issued": "2026-01-29",
+    "expires": "2028-01-29",
+    "credential_id": null
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "L12",
+  "file": "L12.png",
+  "level": "hard",
+  "trick": "Chat screenshot with the certificate as a small picture; another person’s name, clock times and an upload deadline surround it",
+  "outcome": "read",
+  "name": "Daniel Iskandar Yusof",
+  "items": [
+   {
+    "certification": "Automation Pro II",
+    "provider": "Workato",
+    "issued": "2026-10-12",
+    "expires": "2028-10-12",
+    "credential_id": "a7f3-20be-91cc"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "text"
+ },
+ {
+  "id": "L13",
+  "file": "L13.pdf",
+  "level": "hard",
+  "trick": "07/08/2026 could be 7 August or July 8, so it must be flagged; the certification and the holder are on opposite halves of the page",
+  "outcome": "read",
+  "name": "Chandran Velu",
+  "items": [
+   {
+    "certification": "Automation Pro III",
+    "provider": "Workato",
+    "issued": null,
+    "expires": null,
+    "credential_id": "WKT/AP3/00519"
+   }
+  ],
+  "flags": [
+   "ambiguous_date"
+  ],
+  "provider_shown": "text"
+ },
+ {
+  "id": "L14",
+  "file": "L14.jpg",
+  "level": "plain",
+  "trick": "Scan of a page that was folded in half, saved small; expiry is called “Lapses”; long name with “binti”",
+  "outcome": "read",
+  "name": "Syarifah Nadhirah binti Syed Omar",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-12-01",
+    "expires": "2027-12-01",
+    "credential_id": "FND-8H2K-55TZ"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L15",
+  "file": "L15.pdf",
+  "level": "hard",
+  "trick": "The title is only “Certified Associate” and the provider is only a symbol; that provider has several associate certifications, so the exact one can’t be known",
+  "outcome": "help",
+  "name": "Fong Kai Shen",
+  "items": [
+   {
+    "certification": "Certified Associate",
+    "provider": "NVIDIA",
+    "issued": "2026-05-18",
+    "expires": "2028-05-18",
+    "credential_id": "CA-0061274"
+   }
+  ],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "L16",
+  "file": "L16.pdf",
+  "level": "hard",
+  "trick": "Complete certificate from an invented provider nobody has listed; its name appears only in its invented logo",
+  "outcome": "help",
+  "name": "Muhd Haziq Ramli",
+  "items": [
+   {
+    "certification": "Certified Telemetry Steward",
+    "provider": "Kelisa Telemetry Guild",
+    "issued": "2026-02-06",
+    "expires": "2029-02-05",
+    "credential_id": "KTG-S-02216"
+   }
+  ],
+  "flags": [
+   "new_certification"
+  ],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L17",
+  "file": "L17.png",
+  "level": "blocked",
+  "trick": "An event badge with a name, a certification name, a date, a number and “valid until”, but it certifies nothing",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L18",
+  "file": "L18.pdf",
+  "level": "blocked",
+  "trick": "A course brochure with real logos, two certification names, dates, a code and a trainer who is certified",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "wordmark logo"
+ },
+ {
+  "id": "L19",
+  "file": "L19.pdf",
+  "level": "blocked",
+  "trick": "A partner newsletter that says “Congratulations” and reports a colleague’s certification, with a name, pass date and validity, but it is only news",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": [],
+  "provider_shown": "symbol logo"
+ },
+ {
+  "id": "L20",
+  "file": "L20.pdf",
+  "level": "resume",
+  "trick": "Ten product logos decorate the skills, but only two certifications are held; a third is only being studied for",
+  "outcome": "read",
+  "name": "Balqis Humaira Saad",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ],
+  "provider_shown": "text"
+ }
+]

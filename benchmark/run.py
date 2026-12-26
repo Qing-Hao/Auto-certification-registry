@@ -7,7 +7,7 @@ from reader import ocr, rules
 from score import report
 
 HERE = Path(__file__).parent
-KEYS = {"jev": "TYPESAFE_API_KEY", "llm": "OPENAI_API_KEY"}
+KEYS = {"jev": "TYPESAFE_API_KEY", "pick": "TYPESAFE_API_KEY", "llm": "OPENAI_API_KEY"}
 
 
 def load_env():
@@ -26,7 +26,7 @@ def reader(setup):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("setup", choices=["rules", "jev", "llm", "report"])
+    a.add_argument("setup", choices=["rules", "jev", "pick", "llm", "report"])
     a.add_argument("--runs", type=int, default=1, help="how many times to read every file")
     a.add_argument("--only", help="comma-separated IDs, such as T01,T23")
     a.add_argument("--folder", type=Path, default=HERE / "samples")
