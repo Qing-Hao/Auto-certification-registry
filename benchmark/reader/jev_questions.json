@@ -1,0 +1,31 @@
+{
+ "status": "DRAFT, waiting for review",
+ "questions": {
+  "earned": {
+   "instructions": "Does this document state that a named person has earned a professional certification or credential?",
+   "true": "It is the certificate or credential itself: it names the person, names the certification, and says it was awarded, earned or achieved.",
+   "false": "It only mentions a certification, for example in an invoice, a booking, an exam report, a job history or a study plan."
+  },
+  "resume": {
+   "instructions": "Is this a resume or CV that lists at least one certification the person already holds?",
+   "true": "A resume with at least one named certification shown as completed.",
+   "false": "Not a resume, or a resume that only lists tools, skills, or certifications still being studied for."
+  },
+  "paperwork": {
+   "instructions": "Is this only paperwork around an exam, course or event, rather than proof of a certification?",
+   "true": "An invoice, receipt, exam booking, study plan, or an attendance or participation certificate.",
+   "false": "A certification that was awarded, or a resume."
+  },
+  "failed": {
+   "instructions": "Does this document say the person failed, did not pass, or was not awarded the certification?",
+   "true": "It states a fail, a score below the pass mark, or that no certification was awarded.",
+   "false": "It does not report a failed result."
+  },
+  "course_only": {
+   "instructions": "Does this document only show that someone finished a course, with no named professional certification?",
+   "true": "It names a course, class or lesson that was completed, and no professional certification.",
+   "false": "It names a professional certification. The title 'Certificate of Completion' alone does not make it a course."
+  }
+ },
+ "cutoffs": {"yes": 0.9, "no": 0.1}
+}

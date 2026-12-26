@@ -1,7 +1,9 @@
-playwright
-pillow
-numpy
+rapidocr
+onnxruntime
 opencv-python-headless
-reportlab
+numpy
+pillow
 pypdfium2
 pdfplumber
+typesafe-sdk
+openai

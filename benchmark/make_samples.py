@@ -125,7 +125,7 @@ case(doc("<h1>Tax invoice INV-20931</h1><p>Bill to: Tan Wei Ming</p><table><tr><
 case(page("dyn", pv="Dynatrace community meetup", issuer=DYN, nm="Farid Hakimi", ct="Certificate of attendance", mid="took part in our observability evening", meta=["Kuala Lumpur, 5 March 2026"]),
      "jpg", "blocked", "An attendance certificate that looks real but certifies no skill", "block")
 case(page("ant", pv=ANT, nm="Muhammad Irfan", ct="Certificate of completion", before="Introductory course on Claude, completed by", meta=["Completed 4 July 2026", "Verification code CRS-20418"]),
-     "pdf", "undecided", "A course completion with no expiry. Real Workato certifications also say “Certificate of Completion”, so the title alone can’t decide it", "undecided", "Muhammad Irfan")
+     "pdf", "hard", "A course completion with no expiry. Real Workato certifications also say “Certificate of Completion”, so the title alone can’t decide it", "help", "Muhammad Irfan")
 
 # ---------- resumes
 case(doc(f"<h1>Jason Lim Jia Hao</h1><p>Platform engineer, Petaling Jaya</p><h2>Experience</h2><p>Platform engineer, 2021 to now. Builds Jenkins pipelines and Ansible playbooks, and runs Dynatrace monitoring.</p><p>System administrator, 2018 to 2021.</p><h2>Certifications</h2><p>{RHS}, Red Hat, March 2025</p><p>Certified Jenkins Engineer (CJE), CloudBees, 2024</p><p>Dynatrace Associate, May 2026</p><p>Currently studying for: {AII}</p><h2>Education</h2><p>BSc Computer Science, 2018</p>"),

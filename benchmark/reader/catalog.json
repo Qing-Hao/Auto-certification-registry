@@ -1,0 +1,21 @@
+[
+ {"name": "Dynatrace Associate", "provider": "Dynatrace"},
+ {"name": "Dynatrace Professional", "provider": "Dynatrace"},
+ {"name": "Automation Pro I", "provider": "Workato"},
+ {"name": "Automation Pro II", "provider": "Workato"},
+ {"name": "Automation Pro III", "provider": "Workato"},
+ {"name": "Certified Jenkins Engineer", "provider": "CloudBees", "codes": ["CJE"]},
+ {"name": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform", "provider": "Red Hat", "codes": ["EX374"]},
+ {"name": "Red Hat Certified Engineer", "provider": "Red Hat", "codes": ["RHCE", "EX294"]},
+ {"name": "Red Hat Certified System Administrator", "provider": "Red Hat", "codes": ["RHCSA", "EX200"]},
+ {"name": "NVIDIA-Certified Associate: AI Infrastructure and Operations", "provider": "NVIDIA", "codes": ["NCA-AIIO"]},
+ {"name": "NVIDIA-Certified Associate: Generative AI LLMs", "provider": "NVIDIA", "codes": ["NCA-GENL"]},
+ {"name": "NVIDIA-Certified Professional: AI Infrastructure", "provider": "NVIDIA", "codes": ["NCP-AII"]},
+ {"name": "NVIDIA-Certified Professional: AI Operations", "provider": "NVIDIA", "codes": ["NCP-AIO"]},
+ {"name": "Claude Certified Architect – Foundations", "provider": "Anthropic", "codes": ["CCA-F"]},
+ {"name": "Claude Certified Architect – Professional", "provider": "Anthropic"},
+ {"name": "Claude Certified Developer – Foundations", "provider": "Anthropic"},
+ {"name": "AWS Certified Solutions Architect – Associate", "provider": "Amazon Web Services"},
+ {"name": "Microsoft Certified: Azure Administrator Associate", "provider": "Microsoft", "codes": ["AZ-104"]},
+ {"name": "Certified Kubernetes Administrator", "provider": "Cloud Native Computing Foundation", "codes": ["CKA"]}
+]

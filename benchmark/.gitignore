@@ -2,3 +2,4 @@ my-files/
 .cache/
 __pycache__/
 results/
+.env
