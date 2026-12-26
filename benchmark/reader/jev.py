@@ -7,13 +7,25 @@ from . import ocr, rules
 SETTINGS = json.loads((Path(__file__).parent / "jev_questions.json").read_text(encoding="utf-8"))
 
 
+DATE_LIKE = re.compile(r"\d{4}[-/.]\d\d?[-/.]\d\d?|\d\d?[-/.]\d\d?[-/.]\d{4}|\d{4}[-–]\d{4}|\d{0,2}[A-Za-z]{3,9}\d{0,2},?\d{4}")
+
+
+def _mask(m):
+    """Hides anything shaped like an ID, whatever its label says, but keeps dates and years."""
+    s = m[0].rstrip(".,")
+    if DATE_LIKE.fullmatch(s) or sum(c.isdigit() for c in s) < 4 or len(s) < 5:
+        return m[0]
+    return "[id]" + m[0][len(s):]
+
+
 def redact(text):
-    """What leaves this computer: the OCR text without emails, long numbers, phone numbers and IDs."""
+    """What leaves this computer: the OCR text without emails, phone numbers, links and IDs. Names stay in."""
     text = "\n".join(l for l in text.split("\n") if not rules.SPECIMEN.search(l))
     text = re.sub(r"\S+@\S+\.\S+", "[email]", text)
-    text = re.sub(r"\b[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\b", "[id]", text)
+    text = re.sub(r"https?://\S+", "[link]", text)
+    text = re.sub(r"(?<![\w./-])(\+\d|0\d)[\d ()-]{6,}\d", lambda m: m[0] if DATE_LIKE.match(m[0]) or rules.DATE.match(m[0]) else "[number]", text)
     text = re.sub(rf"(?im)(^|[|•·])(\s*{rules.ID}\s*[:#.]?\s*)(?=\S*\d)[A-Z0-9-]{{5,}}", r"\1\2[id]", text)
-    return re.sub(r"\+?\d[\d\s()-]{8,}\d", lambda m: m[0] if rules.DATE.search(m[0]) else "[number]", text)
+    return re.sub(r"[A-Za-z0-9][A-Za-z0-9./_–-]{4,}", _mask, text)
 
 
 def questions():

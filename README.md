@@ -69,7 +69,7 @@ Each step does the work it is best at. Judging what a document *is* goes to a cl
 
 These are estimates from list prices in December 2026, assuming about 1,100 input tokens per file. Both are small, so fixed answers and speed matter more than the saving.
 
-**Text only:** Jev can also take images, but that is [reported as experimental](https://madewithjev.com/jev-images), so it gets the OCR text. IDs, emails and phone numbers are removed first. Names are not.
+**Text only:** Jev can also take images, but that is [reported as experimental](https://madewithjev.com/jev-images), so it gets the OCR text. IDs, links, emails and phone numbers are removed first. Names are not.
 
 **Trade-off:** it is an outside service, and poor OCR leads to a poor answer. How long it keeps data must be checked before real certificates are sent.
 

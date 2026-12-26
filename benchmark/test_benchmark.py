@@ -32,6 +32,16 @@ def test_small_print_cannot_change_details():
     assert r["name"] == "Chloe Fernandez" and r["items"][0]["expires"] == "2027-11-02"
 
 
+@pytest.mark.parametrize("folder,answers", [("samples", "answers.json"), ("samples-blind", "answers-blind.json")])
+def test_no_id_leaves_the_computer(folder, answers):
+    """Masks each ID as printed, with a label the rules have never seen."""
+    here = Path(__file__).parent
+    for case in json.loads((here / answers).read_text(encoding="utf-8")):
+        for i in case["items"]:
+            if i["credential_id"]:
+                assert i["credential_id"] not in jev.redact(f"Membership mark {i['credential_id']} given"), case["id"]
+
+
 @pytest.mark.parametrize("p,want", [
     (P(earned=.97), "certificate"), (P(resume=.95), "resume"), (P(failed=.98), "block"), (P(paperwork=.95), "block"), (P(), "block"),
     (P(earned=.5), "person"), (P(earned=.95, paperwork=.95), "person"), (P(earned=.95, failed=.4), "person"), (P(course_only=.95), "person"), (P(earned=.95, course_only=.6), "person")])
@@ -41,6 +51,7 @@ def test_route(p, want): assert jev.route(p)[0] == want
 def test_redact():
     out = jev.redact("Tan Wei Ming\nCredential ID: DT-AS-204817\nIssued on 14 May 2026 | Expires on 14 May 2028\nCertificate number: 250-118-734\na@b.com\n+60 12-345 6789\nCredential ID: db5b5fab-8f4d-4e27-9da1-494c73cf256d\n2026-07-21")
     assert all(x not in out for x in ("204817", "118-734", "a@b.com", "6789", "494c73"))
+    assert jev.redact("2018 to 2021, 2018-2021, 05/11/2025, 2026/08/19, EX374, AZ-104") == "2018 to 2021, 2018-2021, 05/11/2025, 2026/08/19, EX374, AZ-104"
     assert "14 May 2028" in out and "2026-07-21" in out and "Tan Wei Ming" in out
 
 
