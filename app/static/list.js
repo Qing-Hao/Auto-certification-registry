@@ -3,7 +3,7 @@ import { $, api, byAlphabet, data, daysLeft, esc, fmt, label, onLive } from './s
 // The page keeps its size however long the list gets: a few rows at the top, a page of lines below, a few names on a line.
 const SOON = 90, URGENT = 30, FEW = 4, PAGE = 15, NAMES = 6;
 let cat = '', view = 'cert', certs = [], lines = PAGE;
-const wide = new Set();  // people whose certifications are all shown
+const wide = new Set();  // people and providers whose certifications are all shown
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`, days = n => plural(n, 'day', 'days');
 const due = h => h.expires && daysLeft(h.expires) <= SOON;
 const toRenew = () => data.held.filter(due).sort((a, b) => a.expires < b.expires ? -1 : 1);
@@ -60,24 +60,33 @@ function paint() {
   filter();
 }
 
-// ---------- what the team has: one line for each certification or person
+// ---------- what the team has: one line for each certification, person or provider
 const item = (h, name) => [name, problemWith(h), !h.proof && '<small>No certificate yet</small>'].filter(Boolean).join('\u2002');  // only problems are marked
 // When not everything fits on a line, what needs attention goes first. The panels behind See all have all of it.
 const worst = h => due(h) ? daysLeft(h.expires) : h.proof ? Infinity : SOON + 1;
 const fit = (held, all) => all || held.length <= NAMES ? held : [...held].sort((a, b) => worst(a) - worst(b) || 0).slice(0, NAMES - 1);
 const certLine = c => { const few = fit(c.held); return `<li><button data-c="${esc(c.key)}"><b>${esc(c.name)}</b><span class="pr">${esc(c.provider)}</span><span class="num">${c.held.length}<i> ${c.held.length === 1 ? 'person' : 'people'}</i></span><span class="items">${few.map(h => `<span>${item(h, esc(h.person))}</span>`).join('')}${few.length < c.held.length ? `<span class="rest">and ${c.held.length - few.length} more</span>` : ''}</span></button></li>`; };
 const personLine = (who, held) => { const few = fit(held, wide.has(who)); return `<li><h3>${esc(who)}</h3><div class="items">${few.map(h => `<button data-h="${h.id}"><span>${item(h, title(h))}</span></button>`).join('')}${held.length > NAMES ? `<button data-wide="${esc(who)}" aria-expanded="${wide.has(who)}"><span class="rest">${wide.has(who) ? 'Show fewer' : `and ${held.length - few.length} more`}</span></button>` : ''}</div></li>`; };
+// A provider's line: its certifications, each with how many people have it and how many of those need renewing.
+const providerLine = (key, list) => {
+  const renew = c => c.held.filter(due).length, few = wide.has(key) || list.length <= NAMES ? list : [...list].sort((a, b) => renew(b) - renew(a)).slice(0, NAMES - 1);
+  return `<li><h3>${esc(list[0].provider)}</h3><div class="items">${few.map(c => `<button data-c="${esc(c.key)}"><span>${esc(c.name)}\u2002<small>${plural(c.held.length, 'person', 'people')}</small>${renew(c) ? `\u2002<span class="late">${renew(c)} to renew</span>` : ''}</span></button>`).join('')}${list.length > NAMES ? `<button data-wide="${esc(key)}" aria-expanded="${wide.has(key)}"><span class="rest">${wide.has(key) ? 'Show fewer' : `and ${list.length - few.length} more`}</span></button>` : ''}</div></li>`;
+};
+
 function filter() {
   const q = $('q').value.trim().toLowerCase(), about = c => `${c.name} ${c.provider}`.toLowerCase().includes(q), person = h => h.person.toLowerCase().includes(q);
   const shown = certs.filter(c => (!cat || c.category === cat) && (about(c) || c.held.some(person))), held = shown.flatMap(c => c.held.filter(h => person(h) || about(c)));
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === view);
   let head = [], all, html;
   if (view === 'cert') { head = ['Certification', 'Provider', 'People', 'Who has it']; all = shown; html = l => `<ul>${l.map(certLine).join('')}</ul>`; }
-  else {
+  else if (view === 'provider') {
+    const providers = Map.groupBy(shown, c => 'by ' + label(c.provider));
+    head = ['Provider', 'Certifications']; all = [...providers].sort(([, a], [, b]) => byAlphabet(a[0].provider, b[0].provider)); html = l => `<ul>${l.map(([key, list]) => providerLine(key, list)).join('')}</ul>`;
+  } else {
     const people = Map.groupBy(held, h => h.person);
     head = ['Person', 'Certifications']; all = [...people.keys()].sort(byAlphabet); html = l => `<ul>${l.map(who => personLine(who, people.get(who))).join('')}</ul>`;
   }
-  $('groups').className = 'by' + view;
+  $('groups').className = view === 'cert' ? 'bycert' : 'bywho';
   if (!all.length) return void ($('groups').innerHTML = '<p class="none">Nothing matches. Try another word or category.</p>');
   const left = all.length - lines;
   $('groups').innerHTML = `${head.length ? `<div class="cols" aria-hidden="true">${head.map(n => `<span>${n}</span>`).join('')}</div>` : ''}${html(all.slice(0, lines))}${left > 0 ? `<p class="paged"><span>${lines} of ${all.length} shown</span><button class="more" id="next">Show ${Math.min(PAGE, left)} more</button></p>` : ''}`;

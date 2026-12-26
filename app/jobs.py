@@ -8,6 +8,8 @@ from reader import gated, llm, logo, ocr
 
 ROUTES = {"gates": ["TYPESAFE_API_KEY", "OPENAI_API_KEY"], "llm": ["OPENAI_API_KEY"], "both": ["TYPESAFE_API_KEY", "OPENAI_API_KEY"]}
 MAX_PAGES = 10
+CORES = os.cpu_count() or 1
+PAGES_AT_ONCE = min(4, CORES)  # each page needs an engine of about 150 MB
 log = logging.getLogger("uvicorn.error")
 
 
@@ -46,9 +48,10 @@ class Jobs:
         shutil.rmtree(folder, ignore_errors=True)  # unconfirmed files of an earlier run
         folder.mkdir(parents=True)
         self.folder, self.tell, self.record, self.jobs = folder, tell, record, {}
-        self.pool, self.ocr, self.setup = ThreadPoolExecutor(2), threading.Lock(), threading.Lock()
-        self.readers = {}
-        ocr.THREADS = os.cpu_count() or 1
+        # More files than pages at once, because Jev and the LLM only need waiting for.
+        self.pool, self.ocr, self.setup = ThreadPoolExecutor(PAGES_AT_ONCE * 2), threading.Semaphore(PAGES_AT_ONCE), threading.Lock()
+        self.readers, self.unread = {}, set()
+        ocr.THREADS = CORES
 
     def reader(self, name):
         with self.setup:
@@ -65,15 +68,22 @@ class Jobs:
             log.info("Downloading the reference logos. This happens once and can take a minute.")
             logo.fetch()
         blank = Image.new("RGB", (400, 300), "white")
-        with self.ocr: ocr._run(blank)
+        ocr._run(blank)
         for name, route in (("gates", "gates"), ("llm", "llm")):
             if all(os.environ.get(k) for k in ROUTES[route]): self.reader(name)
+        with ThreadPoolExecutor(PAGES_AT_ONCE) as pool: list(pool.map(lambda _: ocr._run(blank, lambda: self.threads(2)), range(PAGES_AT_ONCE)))
+
+    @staticmethod
+    def threads(files):
+        """Cores for one page. Alone, a page is read fastest with all of them. Several files are done sooner side by side."""
+        return CORES if files < 2 else max(1, CORES // PAGES_AT_ONCE)
 
     def add(self, name, data, route):
         id = uuid.uuid4().hex
         path = self.folder / f"{id}.{name.rsplit('.', 1)[-1].lower()}"
         path.write_bytes(data)
         self.jobs[id] = dict(id=id, name=name, route=route, status="waiting", step=None, path=path, results={}, pages=[], cancelled=False)
+        self.unread.add(id)
         self.pool.submit(self.run, self.jobs[id])
         return id
 
@@ -103,6 +113,7 @@ class Jobs:
             if job["cancelled"]: return
             job.update(status="error", error=problem(e))
             if not isinstance(e, CantRead): log.exception("Reading a file failed")
+        finally: self.unread.discard(job["id"])
         self.tell(dict(type="done", job=job["id"]))
 
     def read(self, job, route):
@@ -112,7 +123,8 @@ class Jobs:
             with self.ocr:
                 start = time.perf_counter(); self.step(job, "ocr")
                 self.check(job)
-                doc = ocr.read(job["path"], cache=False)
+                doc = ocr.read(job["path"], cache=False, threads=lambda: self.threads(len(self.unread)))
+                self.unread.discard(job["id"])
                 times["ocr"] = round(time.perf_counter() - start, 3)
             job["pages"] = [p["turn"] for p in doc["pages"]]
             result = reader(doc, job["path"], step=lambda name: self.step(job, name))

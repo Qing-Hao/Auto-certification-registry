@@ -44,7 +44,7 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 
 **Adding a certificate**
 
-1. Drop in one or more PDF, PNG or JPEG files. The page shows each step, and how long it took.
+1. Drop in one or more PDF, PNG or JPEG files. The page shows each step, and how long it took. Several files are read at the same time, and you can check the first one while the rest are still being read.
 2. Check the details against the page, correct them, and add them to the list.
 3. If a real certificate is blocked, press "This is a certificate" and fill in the details yourself.
 
@@ -56,7 +56,7 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 | `llm` | One LLM looks at the page and does everything |
 | `compare` | Reads the file both ways, and shows the differences and times side by side |
 
-**The certification list** starts with two answers: which certificates need renewing (expired, or expiring in the next 90 days), and which are still missing because they were only read from a resume. Below that is everything the team has, by certification or by person. Press an entry to see its details.
+**The certification list** starts with two answers: which certificates need renewing (expired, or expiring in the next 90 days), and which are still missing because they were only read from a resume. Below that is everything the team has, by certification, by person or by provider. Press an entry to see its details.
 
 The page stays short when the list grows. The top shows 3 or 4 rows of each kind, and **See all** opens the rest in a panel, so the page behind it stays as it was. In the panel, renewals are grouped by month, and one press shows only that month. The list shows 15 lines at a time. A certification with many holders shows 5 names and "and 12 more", with the ones that need attention first. **See all** always has the complete lists.
 
@@ -111,7 +111,7 @@ Each step does the work it is best at. Judging what a document *is*, and which v
 
 ### What happens, step by step
 
-1. **Upload.** The page sends the file as a normal request. The server checks its size and its first bytes, not only its name, and gives it to a background worker.
+1. **Upload.** The page sends the file as a normal request. The server checks its size and its first bytes, not only its name, and gives it to a background worker. With several files, up to four pages are read side by side.
 2. **Pages.** PDF pages are turned into pictures. Phone photos are turned the way they were held.
 3. **OCR.** RapidOCR runs the open PP-OCRv6 (small) models on our own processor, without a graphics card. One model finds the lines of text and another reads them. If the text comes out badly or sideways, the page is turned and read again.
 4. **Candidates.** Our code puts the lines in reading order and lists every possible name, date and ID, and every known certification.
@@ -203,7 +203,7 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 ### 8. No login, organised by person (decided)
 
-**Decision:** there is no sign-in. The list can be grouped by person or by certification.
+**Decision:** there is no sign-in. The list can be grouped by certification, person or provider.
 
 **Trade-off:** anyone who can reach the page can see, edit and remove everything, including personal details. Keeping it on an internal network or VPN is proposed for that reason.
 
@@ -295,7 +295,17 @@ Speed was not a reason to choose the gates, but they are not slower than an LLM.
 | `gpt-6.1-terra` only | 2.5 seconds | |
 | `gpt-6.2-sol` only | 2.1 seconds | |
 
-Almost all of the gates' time is OCR, about 1.7 seconds on four processor cores. Jev itself takes about 0.1 seconds. Many uploads at once make the gates slower, because OCR uses our own processor.
+Almost all of the gates' time is OCR, about 1.7 seconds on four processor cores. Jev itself takes about 0.1 seconds.
+
+**Several files at once.** A page on its own gets every processor core. With several files, up to four pages are read side by side and share the cores, and a page gets them all again when it is the last one. Measured on four cores with the same made-up files:
+
+| Files | One by one | Side by side |
+|---|---|---|
+| 4, one of them a sideways photo | 8.0 seconds | 8.1 to 8.6 seconds |
+| 8, one of them for the LLM | 17.2 seconds | 10.5 to 10.9 seconds |
+
+- **What gets slower:** each file takes longer, because it shares the processor. The first result came after about 3.5 seconds instead of 1.6.
+- **What it needs:** up to 2.7 GB of memory while reading four pages, because each one has its own OCR engine.
 
 ### What this taught us
 

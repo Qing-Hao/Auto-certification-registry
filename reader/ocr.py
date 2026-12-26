@@ -10,9 +10,9 @@ from PIL import Image, ImageOps
 CACHE = Path(__file__).parent.parent / ".cache" / "ocr"
 VERSION = "3"  # change this when the code below changes, so old results aren't reused
 TYPES = {".pdf", ".png", ".jpg", ".jpeg"}
-THREADS = 1  # processor cores for one page; the app uses all of them
+THREADS = 1  # processor cores for one page; the app decides how many
 LONGEST = 2400  # pixels; bigger photos are made smaller, because it takes longer and reads no better
-_engine = None
+_idle, _engines = {}, threading.Lock()  # engines that nobody is using, by number of cores: one engine reads one page at a time
 _pdf = threading.Lock()  # the PDF library crashes when two threads use it at once
 
 
@@ -39,13 +39,17 @@ def pages(path):
     return out
 
 
-def _run(image):
-    global _engine
-    if _engine is None:
-        from rapidocr import RapidOCR
-        _engine = RapidOCR(params={"Global.log_level": "error", "EngineConfig.onnxruntime.intra_op_num_threads": THREADS})
+def _run(image, threads=None):
+    threads = threads() if threads else THREADS
+    with _engines:
+        free = _idle.setdefault(threads, [])
+        engine = free.pop() if free else None
+        if engine is None:
+            from rapidocr import RapidOCR
+            engine = RapidOCR(params={"Global.log_level": "error", "EngineConfig.onnxruntime.intra_op_num_threads": threads})
     # The engine's own upside-down correction is off: it would hide that the page is upside down.
-    r = _engine(np.array(image)[:, :, ::-1].copy(), use_cls=False)
+    try: r = engine(np.array(image)[:, :, ::-1].copy(), use_cls=False)
+    finally: free.append(engine)
     if r.txts is None:
         return [], 0.0
     lines = [dict(text=t, x=float(b[:, 0].min()), y=float(b[:, 1].min()), w=float(np.ptp(b[:, 0])), h=float(np.ptp(b[:, 1])))
@@ -54,11 +58,11 @@ def _run(image):
     return lines, float(np.average(r.scores, weights=weights))
 
 
-def _upright(image):
+def _upright(image, threads):
     """Reads the page as it is, and only tries other directions when that goes badly."""
     best = None
     for turn in (0, 180, 90, 270):
-        lines, score = _run(image.rotate(turn, expand=True) if turn else image)
+        lines, score = _run(image.rotate(turn, expand=True) if turn else image, threads)
         # The engine can read sideways lines too, so a good score alone doesn't mean the page is upright.
         if sum(l["h"] > l["w"] * 1.3 for l in lines) > len(lines) / 2:
             score = 0.0
@@ -69,8 +73,9 @@ def _upright(image):
     return best[1], best[2]
 
 
-def read(path, cache=True):
-    """`cache` keeps the text in .cache/, for the test files. Never use it for real certificates."""
+def read(path, cache=True, threads=None):
+    """`cache` keeps the text in .cache/, for the test files. Never use it for real certificates.
+    `threads` is asked before every try at a page, because other files can start or finish in between."""
     path = Path(path)
     if path.suffix.lower() not in TYPES:
         raise ValueError("Only PDF, PNG and JPEG files are accepted.")
@@ -80,7 +85,7 @@ def read(path, cache=True):
         return json.loads(cached.read_text(encoding="utf-8"))
     start, out = time.time(), []
     for image in pages(path):
-        lines, turn = _upright(image)
+        lines, turn = _upright(image, threads)
         # Boxes on the same row are read left to right.
         lines.sort(key=lambda l: l["y"] + l["h"] / 2)
         rows = []

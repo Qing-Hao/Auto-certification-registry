@@ -1,5 +1,5 @@
 """Run from the main folder with: python -m pytest -q app. Nothing here contacts Jev or OpenAI."""
-import io, time
+import io, threading, time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -24,7 +24,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "DATA", tmp_path)
     monkeypatch.setattr(jobs.Jobs, "warm_up", lambda self: None)
     monkeypatch.setattr(jobs.Jobs, "reader", lambda self, name: (lambda doc, path, step=None: {k: v for k, v in READ.items() if name == "gates" or k != "times"}))
-    monkeypatch.setattr(jobs.ocr, "read", lambda path, cache: dict(pages=[dict(turn=180, size=(400, 300), lines=[])], hidden_text="", seconds=0))
+    monkeypatch.setattr(jobs.ocr, "read", lambda path, cache, threads: dict(pages=[dict(turn=180, size=(400, 300), lines=[])], hidden_text="", seconds=0))
     monkeypatch.setenv("TYPESAFE_API_KEY", "x"); monkeypatch.setenv("OPENAI_API_KEY", "x"); monkeypatch.delenv("READ_MODE", raising=False)
     with TestClient(server.app) as c: yield c
 
@@ -44,6 +44,25 @@ def test_each_mode_reports_its_times(client, monkeypatch, mode, route, parts):
     if mode: monkeypatch.setenv("READ_MODE", mode)
     job = send(client)
     assert job["status"] == "done" and set(job["results"][route]["times"]) == parts
+
+
+def test_several_files_are_read_at_the_same_time(client, monkeypatch):
+    if jobs.PAGES_AT_ONCE < 2: pytest.skip("one processor core")
+    both = threading.Barrier(2, timeout=5)  # passes only when two pages are inside at once
+    def read(path, cache, threads):
+        both.wait()
+        return dict(pages=[dict(turn=0, size=(400, 300), lines=[])], hidden_text="", seconds=0)
+    monkeypatch.setattr(jobs.ocr, "read", read)
+    ids = [client.post("/api/files", files={"file": (f"{n}.png", png())}).json()["id"] for n in range(2)]
+    for _ in range(300):
+        states = [client.get("/api/jobs/" + i).json()["status"] for i in ids]
+        if set(states) <= {"done", "error"}: break
+        time.sleep(0.02)
+    assert states == ["done", "done"] and not server.app.state.jobs.unread
+
+
+def test_a_page_alone_gets_every_core():
+    assert jobs.Jobs.threads(1) == jobs.CORES and jobs.Jobs.threads(5) * jobs.PAGES_AT_ONCE <= max(jobs.CORES, jobs.PAGES_AT_ONCE)
 
 
 def test_compare_mode_reads_both_ways(client, monkeypatch):
