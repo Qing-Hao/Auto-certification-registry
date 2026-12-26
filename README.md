@@ -199,6 +199,14 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 **Why:** the load is small, so more services would add work without a benefit.
 
+### 10. `gpt-6-luna` as the LLM (decided for now)
+
+**Decision:** Luna reads the files Jev is unsure about. The model is set in `.env`, so it can be changed without touching the code.
+
+**Why:** with only the model changed, Luna, `gpt-6.1-terra` and `gpt-6.2-sol` gave the same accuracy behind Jev, and Luna costs the least.
+
+**Trade-off:** on its own, Luna is less accurate and less steady than Sol. The "LLM only" route uses the same setting.
+
 ## What the evidence says so far
 
 Each setup was changed only between rounds. The fairest number is always the first run on files that nobody had tuned for.
