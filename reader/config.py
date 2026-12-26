@@ -3,7 +3,15 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
+MODES = {"jev+llm": "gates", "llm": "llm", "compare": "both"}
 KEYS = {"TYPESAFE_API_KEY": "Jev", "OPENAI_API_KEY": "OpenAI"}
+
+
+def mode():
+    """How files are read: READ_MODE in .env, or Jev + LLM when it isn't set."""
+    chosen = os.environ.get("READ_MODE", "jev+llm").strip().lower().replace(" ", "")
+    if chosen not in MODES: raise SystemExit(f"READ_MODE in .env is '{chosen}'. It must be one of: {', '.join(MODES)}.")
+    return MODES[chosen]
 
 
 def load_env():

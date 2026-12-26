@@ -8,6 +8,7 @@ from PIL import Image
 from app import jobs, server
 from app.registry import Registry
 from app.usage import corrections
+from reader.config import mode
 from reader.prices import usd
 
 ITEM = dict(certification="Automation Pro II", provider="Workato", category="Other", issued="2026-01-05", expires="2028-01-05", credential_id="A-1")
@@ -24,12 +25,12 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(jobs.Jobs, "warm_up", lambda self: None)
     monkeypatch.setattr(jobs.Jobs, "reader", lambda self, name: (lambda doc, path, step=None: {k: v for k, v in READ.items() if name == "gates" or k != "times"}))
     monkeypatch.setattr(jobs.ocr, "read", lambda path, cache: dict(pages=[dict(turn=180, size=(400, 300), lines=[])], hidden_text="", seconds=0))
-    monkeypatch.setenv("TYPESAFE_API_KEY", "x"); monkeypatch.setenv("OPENAI_API_KEY", "x")
+    monkeypatch.setenv("TYPESAFE_API_KEY", "x"); monkeypatch.setenv("OPENAI_API_KEY", "x"); monkeypatch.delenv("READ_MODE", raising=False)
     with TestClient(server.app) as c: yield c
 
 
-def send(client, data=None, name="a.png", route="gates"):
-    r = client.post(f"/api/files?route={route}", files={"file": (name, data if data is not None else png())})
+def send(client, data=None, name="a.png"):
+    r = client.post("/api/files", files={"file": (name, data if data is not None else png())})
     if r.status_code != 200: return r
     for _ in range(100):
         job = client.get("/api/jobs/" + r.json()["id"]).json()
@@ -38,13 +39,21 @@ def send(client, data=None, name="a.png", route="gates"):
     raise AssertionError("never finished")
 
 
-@pytest.mark.parametrize("route,parts", [("gates", {"ocr", "jev", "total"}), ("llm", {"llm", "total"})])
-def test_each_route_reports_its_times(client, route, parts):
-    job = send(client, route=route)
+@pytest.mark.parametrize("mode,route,parts", [(None, "gates", {"ocr", "jev", "total"}), ("Jev + LLM", "gates", {"ocr", "jev", "total"}), ("llm", "llm", {"llm", "total"})])
+def test_each_mode_reports_its_times(client, monkeypatch, mode, route, parts):
+    if mode: monkeypatch.setenv("READ_MODE", mode)
+    job = send(client)
     assert job["status"] == "done" and set(job["results"][route]["times"]) == parts
 
 
-def test_both_routes(client): assert set(send(client, route="both")["results"]) == {"gates", "llm"}
+def test_compare_mode_reads_both_ways(client, monkeypatch):
+    monkeypatch.setenv("READ_MODE", "compare")
+    assert set(send(client)["results"]) == {"gates", "llm"}
+
+
+def test_a_wrong_mode_is_explained(monkeypatch):
+    monkeypatch.setenv("READ_MODE", "fast")
+    with pytest.raises(SystemExit, match="must be one of: jev\\+llm, llm, compare"): mode()
 
 
 def test_confirm_stores_a_pdf_and_updates_the_list(client, tmp_path):
@@ -67,7 +76,7 @@ def test_damaged_files_are_explained(client, name, data):
 
 def test_missing_key_is_named(client, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY")
-    assert "OpenAI key is missing" in send(client, route="llm").json()["detail"]
+    assert client.get("/api/config").json() == {"mode": "gates", "missing": ["OpenAI"]} and "OpenAI key is missing" in send(client).json()["detail"]
 
 
 @pytest.mark.parametrize("change", [dict(expires="2028-13-01"), dict(certification="  "), dict(category="Nonsense")])
@@ -77,7 +86,7 @@ def test_bad_details_are_refused(client, change):
 
 
 def test_other_websites_cannot_send_changes(client):
-    assert client.post("/api/files?route=llm", files={"file": ("a.png", png())}, headers={"origin": "https://evil.example"}).status_code == 403
+    assert client.post("/api/files", files={"file": ("a.png", png())}, headers={"origin": "https://evil.example"}).status_code == 403
 
 
 def test_discard_deletes_the_file(client, tmp_path):
@@ -95,8 +104,9 @@ def test_registry_rules(tmp_path):
     assert len(r.all()) == 1 and r.all()[0]["file"] == "3.pdf"
 
 
-def test_cost_is_recorded_for_every_route_and_named_only_when_saved(client):
-    job = send(client, route="both")
+def test_cost_is_recorded_for_every_route_and_named_only_when_saved(client, monkeypatch):
+    monkeypatch.setenv("READ_MODE", "compare")
+    job = send(client)
     before = client.get("/api/cost").json()["used"]
     assert {(r["route"], r["person"], r["corrected"], r["usd"]) for r in before} == {("gates", None, None, 0.15), ("llm", None, None, 0.15)}
     client.post(f"/api/jobs/{job['id']}/confirm", json=dict(name="Tan Wei Ling", kind="certificate", items=[{**ITEM, "credential_id": "A-2"}]))

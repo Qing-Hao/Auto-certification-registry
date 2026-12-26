@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from reader import ocr, prices, rules
-from reader.config import KEYS, ROOT, load_env
+from reader.config import KEYS, ROOT, load_env, mode
 
 from .jobs import ROUTES, Jobs
 from .registry import Registry
@@ -41,7 +41,7 @@ class Live:
 
 @asynccontextmanager
 async def start(app):
-    load_env(); (DATA / "files").mkdir(parents=True, exist_ok=True)
+    load_env(); mode(); (DATA / "files").mkdir(parents=True, exist_ok=True)
     app.state.live = live = Live(); live.loop = asyncio.get_running_loop()
     app.state.registry, app.state.usage = Registry(DATA / "registry.db"), Usage(DATA / "usage.db")
     app.state.jobs = Jobs(DATA / "incoming", live.tell, app.state.usage.record)
@@ -71,19 +71,19 @@ def job_or_404(id):
 
 @app.get("/api/config")
 def config():
-    """Which routes can be used, and which keys are missing."""
-    return {route: [KEYS[k] for k in keys if not os.environ.get(k)] for route, keys in ROUTES.items()}
+    """How files are read, and which keys are missing for it."""
+    return {"mode": mode(), "missing": [KEYS[k] for k in ROUTES[mode()] if not os.environ.get(k)]}
 
 
 @app.post("/api/files")
-async def upload(file: UploadFile, route: Literal["gates", "llm", "both"]):
+async def upload(file: UploadFile):
     name = re.sub(r"[\x00-\x1f/\\]", "", file.filename or "file")[-120:]
     kind = name.rsplit(".", 1)[-1].lower()
     data = await file.read(MAX_BYTES + 1)
     if kind not in STARTS or not data.startswith(STARTS[kind]): raise HTTPException(422, "Only PDF, PNG and JPEG files are accepted.")
     if len(data) > MAX_BYTES: raise HTTPException(422, "This file is larger than 20 MB.")
-    if missing := config()[route]: raise HTTPException(422, f"The {' and '.join(missing)} key is missing. Add it to the .env file and restart the server.")
-    return {"id": app.state.jobs.add(name, data, route)}
+    if missing := config()["missing"]: raise HTTPException(422, f"The {' and '.join(missing)} key is missing. Add it to the .env file and restart the server.")
+    return {"id": app.state.jobs.add(name, data, mode())}
 
 
 @app.get("/api/jobs/{id}")

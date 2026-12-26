@@ -44,13 +44,17 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 
 **Adding a certificate**
 
-1. Choose how to read it:
-   - **Jev + LLM:** the gates described below.
-   - **LLM only:** one LLM looks at the page and does everything.
-   - **Compare both:** reads the file both ways, and shows the differences and times side by side.
-2. Drop in one or more PDF, PNG or JPEG files. The page shows each step, and how long it took.
-3. Check the details against the page, correct them, and add them to the list.
-4. If a real certificate is blocked, press "This is a certificate" and fill in the details yourself.
+1. Drop in one or more PDF, PNG or JPEG files. The page shows each step, and how long it took.
+2. Check the details against the page, correct them, and add them to the list.
+3. If a real certificate is blocked, press "This is a certificate" and fill in the details yourself.
+
+**How files are read** is set by `READ_MODE` in `.env`. Restart the app after a change.
+
+| `READ_MODE` | What happens |
+|---|---|
+| `jev+llm` (default) | The gates described below. The LLM only sees files Jev is unsure about |
+| `llm` | One LLM looks at the page and does everything |
+| `compare` | Reads the file both ways, and shows the differences and times side by side |
 
 **The certification list** can be grouped by certification or by person. It starts with what expires in the next 90 days.
 
@@ -116,7 +120,7 @@ Each step does the work it is best at. Judging what a document *is*, and which v
 9. **Person.** The page points at each value it found, and the person confirms or corrects it.
 10. **Saving.** The record goes into the database and the file is stored as PDF. If the person already has that certification, the entry is updated instead of added twice. A message over SSE tells every open page to refresh.
 
-In **LLM only**, steps 3 to 8 are replaced by one request with the page picture.
+With `READ_MODE=llm`, steps 3 to 8 are replaced by one request with the page picture.
 
 ## Architecture decisions
 
@@ -215,7 +219,7 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 **Why:** with only the model changed, Luna, `gpt-6.1-terra` and `gpt-6.2-sol` gave the same accuracy behind Jev, and Luna costs the least.
 
-**Trade-off:** on its own, Luna is less accurate and less steady than Sol. The "LLM only" route uses the same setting.
+**Trade-off:** on its own, Luna is less accurate and less steady than Sol. `READ_MODE=llm` uses the same model.
 
 ## What the evidence says so far
 

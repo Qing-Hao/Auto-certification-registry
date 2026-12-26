@@ -1,16 +1,11 @@
 import { $, api, data, esc, fmt, label, onLive } from './shared.js';
 import { gridScan, wait } from './scan.js';
 
-const ROUTES = {
-  gates: ['Jev + LLM', 'Free OCR, then Jev. The LLM only sees pages Jev is unsure about.'],
-  llm: ['LLM only', 'The LLM looks at the page picture and does everything.'],
-  both: ['Compare both', 'Reads the file both ways and shows the differences and times.']
-};
 const STEPS = { ocr: 'Turning the page into text', jev: 'Jev is picking the details', llm: 'Asking the LLM about what’s unclear', logo: 'Looking for a provider logo', llm_only: 'The LLM is reading the page' };
 const PARTS = { ocr: 'OCR', jev: 'Jev', llm: 'LLM', logo: 'Logo check' };
 const FIELDS = [['certification', 'Certification'], ['provider', 'Provider'], ['issued', 'Issue date'], ['expires', 'Expiry date'], ['credential_id', 'Credential ID']];
 const stage = $('stage'), secs = s => s < 0.095 ? s.toFixed(2) + ' s' : s.toFixed(1) + ' s';
-let missing = {}, chosen = 'gates', run = 0, cur = null, queue = [], total = 0, skipped = [], stopLive = null;
+let missing = [], run = 0, cur = null, queue = [], total = 0, skipped = [], stopLive = null;
 
 const show = html => { stage.innerHTML = html; scrollTo(0, 0); stage.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true }); };
 const count = () => total > 1 ? `<p class="cnt">File ${total - queue.length} of ${total}</p>` : '';
@@ -20,26 +15,26 @@ const timeStrip = t => `<dl class="time"><div class="tot"><dt>Processing time</d
 
 // ---------- the drop page
 export async function startDrop() {
-  try { chosen = localStorage.getItem('route') || chosen; } catch { /* private window */ }
   let error = '';
-  try { missing = await api('config'); } catch (e) { error = e.message; }
-  if (!ROUTES[chosen] || missing[chosen]?.length) chosen = Object.keys(ROUTES).find(r => !missing[r]?.length) || 'gates';
+  try {
+    const c = await api('config'); missing = c.missing;
+    $('sent').textContent = c.mode === 'gates' ? 'Names go to Jev. Only pages that Jev is unsure about go to OpenAI.' : c.mode === 'llm' ? 'Every page is sent to OpenAI to be read.' : 'Names go to Jev, and every page is sent to OpenAI.';
+  } catch (e) { error = e.message; }
+  if (missing.length) error = `The ${missing.join(' and ')} key is missing. Add it to the .env file and restart the server.`;
   idle(error);
 }
 export function leaveDone() { if (stage.querySelector('.done')) next(); }
 
 function idle(error = '') {
   leave(); queue = []; total = 0;
-  show(`<div class="idle"><div class="intro"><h1 tabindex="-1">Drop your certificates here</h1><p class="lead">Add a certificate, or a resume that lists several. You check what was read before it joins the team list.</p><div role="alert">${error ? `<p class="err">${esc(error)}</p>` : ''}</div>
-  <fieldset class="with"><legend>Read with</legend>${Object.entries(ROUTES).map(([k, [name, about]]) => { const no = missing[k] || []; return `<label><input type="radio" name="route" value="${k}" ${k === chosen ? 'checked' : ''} ${no.length ? 'disabled' : ''}><b>${name}</b><span>${no.length ? `Needs the ${esc(no.join(' and '))} key in the .env file.` : about}</span></label>`; }).join('')}</fieldset>
-  <dl class="spec"><div><dt>Accepts</dt><dd>PDF, PNG, JPEG, up to 20 MB</dd></div><div><dt>Must show</dt><dd>Name, certification, provider</dd></div><div><dt>Also reads</dt><dd>Credential ID, issue date, expiry date</dd></div><div><dt>Stored as</dt><dd>PDF</dd></div></dl></div>
-  <div class="dropc"><input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg"><label class="zone" for="file" id="zone"><i class="fr"></i><b>Drop files or choose from your device</b><span>One file or several at once</span><span class="btn">Choose files</span></label></div></div>`);
+  show(`<div class="idle"><div class="intro"><h1 tabindex="-1">Add a certificate</h1><p class="lead">Drop it in, check what was read, and it joins the team list. A resume works too.</p><div role="alert">${error ? `<p class="err">${esc(error)}</p>` : ''}</div>
+  <dl class="spec"><div><dt>Accepts</dt><dd>PDF, PNG or JPEG, up to 20 MB</dd></div><div><dt>Reads</dt><dd>Name, certification, provider, dates and ID</dd></div></dl></div>
+  <div class="dropc"><input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg"><label class="zone" for="file" id="zone"><i class="fr"></i><b>Drop files here</b><span>One or several at once</span><span class="btn">Choose files</span></label></div></div>`);
 }
 function take(files) {
   files = [...files]; if (!files.length) return;
   const good = files.filter(f => okType(f.name)), bad = files.filter(f => !okType(f.name)).map(f => f.name);
   if (!good.length) return idle(`${bad.join(', ')} can’t be added. Only PDF, PNG and JPEG files are accepted.`);
-  if (missing[chosen]?.length) return idle(`The ${missing[chosen].join(' and ')} key is missing. Add it to the .env file and restart the server.`);
   queue = good; total = good.length; skipped = bad; next();
 }
 function leave() {  // forget the current file, here and on the server
@@ -58,7 +53,7 @@ async function read(file) {
   stopLive = onLive(m => { if (m.job === s.id || m.type === 'hello') { messages.push(m); notify(); } });
   try {
     const body = new FormData(); body.append('file', file);
-    const [sent] = await Promise.all([api('files?route=' + chosen, { method: 'POST', body }), wait(600)]);
+    const [sent] = await Promise.all([api('files', { method: 'POST', body }), wait(600)]);
     if (!live()) return void fetch('/api/jobs/' + sent.id, { method: 'DELETE' });
     s.id = sent.id;
   } catch (e) { if (live()) { queue.length ? failed(e.message) : idle(e.message); } return; }
@@ -200,7 +195,6 @@ stage.addEventListener('input', e => {
 });
 stage.addEventListener('change', e => {
   if (e.target.id === 'file') take(e.target.files);
-  if (e.target.name === 'route') { chosen = e.target.value; try { localStorage.setItem('route', chosen); } catch { /* private window */ } }
 });
 stage.addEventListener('submit', e => { e.preventDefault(); if (validate()) save(); });
 addEventListener('dragover', e => { e.preventDefault(); $('zone')?.classList.add('over'); });
