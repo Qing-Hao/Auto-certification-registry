@@ -1,7 +1,7 @@
 """The whole pipeline: Jev picks first, and only the files it is unsure about go to the LLM.
 
 The LLM can't approve anything alone. Its values must be printed on the page, and Jev must not think the file is something else."""
-import re
+import re, time
 
 from . import jev, llm, logo, ocr, pick, rules
 
@@ -73,19 +73,30 @@ def logo_hint(doc, path):
 
 
 class Reader:
-    def __init__(self):
+    def __init__(self, testing=False):
         logo.check()
-        self.pick, self.llm = pick.Reader(), llm.Reader()
+        self.pick, self.llm = pick.Reader(), llm.Reader(testing)
 
-    def __call__(self, doc, path):
-        first = self.pick(doc, path)
+    def __call__(self, doc, path, step=lambda name: None):
+        """`step` is told which part starts, so that a screen can show it. `times` holds the seconds of each part."""
+        times = {}
+
+        def timed(name, work, *args):
+            step(name); start = time.perf_counter()
+            try: return work(*args)
+            finally: times[name] = round(time.perf_counter() - start, 3)
+
+        first = timed("jev", self.pick, doc, path)
         calls = [[first.pop("model"), first.pop("tokens")]]
         if first["outcome"] != "help":
-            return dict(first, calls=calls)
-        second = self.llm(doc, path)
+            return dict(first, calls=calls, times=times)
+        try:
+            second = timed("llm", self.llm, doc, path)
+        except Exception:  # the person can still finish it, so a failing LLM doesn't fail the file
+            return dict(first, calls=calls, times=times, llm_said="unavailable")
         calls.append([second["model"], second["tokens"]])
         result = combine(first, second, doc)
         known = {c["name"] for c in rules.CATALOG}
         if result["outcome"] == "help" and not any(i["certification"] in known for i in result["items"]):
-            result["hint"] = logo_hint(doc, path)
-        return dict(result, calls=calls, llm_said=second["outcome"])
+            result["hint"] = timed("logo", logo_hint, doc, path)
+        return dict(result, calls=calls, times=times, llm_said=second["outcome"])

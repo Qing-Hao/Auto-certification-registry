@@ -1,0 +1,21 @@
+[
+ {"name": "Dynatrace Associate", "provider": "Dynatrace", "category": "Cloud", "about": "Shows a solid grasp of Dynatrace: its parts, how agents are deployed, and how to read dashboards and problems."},
+ {"name": "Dynatrace Professional", "provider": "Dynatrace", "category": "Cloud", "about": "For people who set up and run Dynatrace in depth, for monitoring large systems."},
+ {"name": "Automation Pro I", "provider": "Workato", "category": "Other", "about": "The first Workato level: building simple automations, called recipes, that connect business apps."},
+ {"name": "Automation Pro II", "provider": "Workato", "category": "Other", "about": "The second Workato level: automations with several steps, lists and error handling."},
+ {"name": "Automation Pro III", "provider": "Workato", "category": "Other", "about": "The highest of the three Workato levels: advanced automations and good design across an organisation."},
+ {"name": "Certified Jenkins Engineer", "provider": "CloudBees", "codes": ["CJE"], "category": "Cloud", "about": "Shows an understanding of Jenkins, used to build, test and release software automatically."},
+ {"name": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform", "provider": "Red Hat", "codes": ["EX374"], "category": "Cloud", "about": "A hands-on exam on writing and managing Ansible automation for many servers."},
+ {"name": "Red Hat Certified Engineer", "provider": "Red Hat", "codes": ["RHCE", "EX294"], "category": "Cloud", "about": "For experienced Linux administrators who can automate their work with Ansible."},
+ {"name": "Red Hat Certified System Administrator", "provider": "Red Hat", "codes": ["RHCSA", "EX200"], "category": "Cloud", "about": "Proves the core skills for running Red Hat Linux servers."},
+ {"name": "NVIDIA-Certified Associate: AI Infrastructure and Operations", "provider": "NVIDIA", "codes": ["NCA-AIIO"], "category": "Data & AI", "about": "Covers the basics of the hardware and data centres that AI runs on."},
+ {"name": "NVIDIA-Certified Associate: Generative AI LLMs", "provider": "NVIDIA", "codes": ["NCA-GENL"], "category": "Data & AI", "about": "Covers the basics of building applications with generative AI and large language models."},
+ {"name": "NVIDIA-Certified Professional: AI Infrastructure", "provider": "NVIDIA", "codes": ["NCP-AII"], "category": "Data & AI", "about": "For people who install, configure and check NVIDIA AI systems."},
+ {"name": "NVIDIA-Certified Professional: AI Operations", "provider": "NVIDIA", "codes": ["NCP-AIO"], "category": "Data & AI", "about": "For people who run, monitor and troubleshoot NVIDIA AI systems."},
+ {"name": "Claude Certified Architect – Foundations", "provider": "Anthropic", "codes": ["CCA-F"], "category": "Data & AI", "about": "For people who design applications built on Claude."},
+ {"name": "Claude Certified Architect – Professional", "provider": "Anthropic", "category": "Data & AI", "about": "The advanced level for people who design applications built on Claude."},
+ {"name": "Claude Certified Developer – Foundations", "provider": "Anthropic", "category": "Data & AI", "about": "For developers who build applications with Claude."},
+ {"name": "AWS Certified Solutions Architect – Associate", "provider": "Amazon Web Services", "category": "Cloud", "about": "Shows that someone can design reliable, secure and cost-aware systems on AWS."},
+ {"name": "Microsoft Certified: Azure Administrator Associate", "provider": "Microsoft", "codes": ["AZ-104"], "category": "Cloud", "about": "Covers the day-to-day running of Azure: user access, storage, virtual machines, networks and monitoring."},
+ {"name": "Certified Kubernetes Administrator", "provider": "Cloud Native Computing Foundation", "codes": ["CKA"], "category": "Cloud", "about": "A hands-on exam proving someone can set up, run and fix Kubernetes."}
+]

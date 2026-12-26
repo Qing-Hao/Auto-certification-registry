@@ -2,3 +2,4 @@
 playwright
 reportlab
 pytest
+httpx

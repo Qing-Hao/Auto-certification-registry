@@ -5,13 +5,26 @@ from pathlib import Path
 import numpy as np
 import pdfplumber
 import pypdfium2
-from PIL import Image
+from PIL import Image, ImageOps
 
 CACHE = Path(__file__).parent.parent / ".cache" / "ocr"
-VERSION = "2"  # change this when the code below changes, so old results aren't reused
+VERSION = "3"  # change this when the code below changes, so old results aren't reused
 TYPES = {".pdf", ".png", ".jpg", ".jpeg"}
+THREADS = 1  # processor cores for one page; the app uses all of them
+LONGEST = 2400  # pixels; bigger photos are made smaller, because it takes longer and reads no better
 _engine = None
 _pdf = threading.Lock()  # the PDF library crashes when two threads use it at once
+
+
+def count(path):
+    """How many pages a file has. Raises an error when it can't be opened."""
+    if path.suffix.lower() != ".pdf":
+        with Image.open(path) as image: image.verify()
+        return 1
+    with _pdf:
+        pdf = pypdfium2.PdfDocument(path)
+        n = len(pdf); pdf.close()
+        return n
 
 
 def pages(path):
@@ -20,17 +33,17 @@ def pages(path):
             pdf = pypdfium2.PdfDocument(path)
             out = [pdf[i].render(scale=2).to_pil().convert("RGB") for i in range(len(pdf))]
             pdf.close()
-            return out
-    return [Image.open(path).convert("RGB")]
+    else:  # phones store how the photo was held in a tag, instead of turning the picture
+        out = [ImageOps.exif_transpose(Image.open(path)).convert("RGB")]
+    for image in out: image.thumbnail((LONGEST, LONGEST))
+    return out
 
 
 def _run(image):
     global _engine
     if _engine is None:
-        import logging
         from rapidocr import RapidOCR
-        logging.disable(logging.CRITICAL)
-        _engine = RapidOCR(params={"EngineConfig.onnxruntime.intra_op_num_threads": 1})
+        _engine = RapidOCR(params={"Global.log_level": "error", "EngineConfig.onnxruntime.intra_op_num_threads": THREADS})
     # The engine's own upside-down correction is off: it would hide that the page is upside down.
     r = _engine(np.array(image)[:, :, ::-1].copy(), use_cls=False)
     if r.txts is None:
@@ -56,13 +69,14 @@ def _upright(image):
     return best[1], best[2]
 
 
-def read(path):
+def read(path, cache=True):
+    """`cache` keeps the text in .cache/, for the test files. Never use it for real certificates."""
     path = Path(path)
     if path.suffix.lower() not in TYPES:
         raise ValueError("Only PDF, PNG and JPEG files are accepted.")
     data = path.read_bytes()
     cached = CACHE / f"{hashlib.sha256(data).hexdigest()[:24]}-v{VERSION}.json"
-    if cached.exists():
+    if cache and cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
     start, out = time.time(), []
     for image in pages(path):
@@ -75,14 +89,16 @@ def read(path):
                 rows[-1].append(l)
             else:
                 rows.append([l])
-        out.append(dict(turn=turn, lines=[l for r in rows for l in sorted(r, key=lambda l: l["x"])]))
+        size = image.size if turn in (0, 180) else image.size[::-1]
+        out.append(dict(turn=turn, size=size, lines=[l for r in rows for l in sorted(r, key=lambda l: l["x"])]))
     hidden = ""
     if path.suffix.lower() == ".pdf":
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             hidden = "\n".join(p.extract_text() or "" for p in pdf.pages)
     result = dict(pages=out, hidden_text=hidden, seconds=round(time.time() - start, 2))
-    CACHE.mkdir(parents=True, exist_ok=True)
-    cached.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    if cache:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     return result
 
 

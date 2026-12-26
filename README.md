@@ -2,12 +2,14 @@
 
 Drop in a certificate or a resume, and the details are read out for you to check. The team then sees who holds which certification, and who needs to renew soon.
 
-**Status:** design stage. The clickable mockup exists, and the ways of reading files have been tested on made-up files. The server is not built yet.
+**Status:** working app, tested on made-up files only. Testing with real certificates is the next step.
 
 | Folder | What it holds |
 |---|---|
-| [`mockup/`](mockup/) | Clickable mockup with made-up data (`index.html`) and the design styles compared (`styles.html`) |
-| [`benchmark/`](benchmark/) | 96 made-up test files with answer keys, and the readers that were compared on them |
+| [`app/`](app/) | The web app: upload page, certification list, server |
+| [`reader/`](reader/) | Reads a file and finds the details. Used by both the app and the tests |
+| [`benchmark/`](benchmark/) | 96 made-up test files with answer keys, and the comparison of ways to read them |
+| [`mockup/`](mockup/) | The first clickable mockup, and the design styles compared |
 
 ## The problem
 
@@ -17,6 +19,58 @@ Every provider lays out its certificates differently, and people send them as PD
 - **Consistent**, so the same file always gives the same result.
 - **Verifiable**, so anyone can see where each value came from.
 - **Cheap and fast**, because every upload goes through it.
+
+## How to use it
+
+You need Python 3.11 or newer, and keys for [TypeSafe](https://typesafe.ai) (Jev) and OpenAI.
+
+1. Install what it needs:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. Copy `.env.example` to `.env` and put your keys in it. Git ignores `.env`.
+
+3. Start it from this folder:
+
+   ```bash
+   python -m app.server
+   ```
+
+   The first start downloads the reference logos (about 68 MB), which can take a minute.
+
+4. Open http://localhost:8000
+
+**Adding a certificate**
+
+1. Choose how to read it:
+   - **Jev + LLM:** the gates described below.
+   - **LLM only:** one LLM looks at the page and does everything.
+   - **Compare both:** reads the file both ways, and shows the differences and times side by side.
+2. Drop in one or more PDF, PNG or JPEG files. The page shows each step, and how long it took.
+3. Check the details against the page, correct them, and add them to the list.
+4. If a real certificate is blocked, press "This is a certificate" and fill in the details yourself.
+
+**The certification list** can be grouped by certification or by person. It starts with what expires in the next 90 days.
+
+**Adjusting it to your certificates**
+
+| To change | Edit |
+|---|---|
+| Known certifications, their short codes, categories and descriptions | `reader/catalog.json` |
+| The questions Jev answers about the kind of document, and the cut-offs | `reader/jev_questions.json` |
+| How Jev picks the name, dates and ID | `reader/pick_questions.json` |
+| What the LLM is told | `PROMPT` in `reader/llm.py` |
+| Which models are used | `JEV_MODEL` and `OPENAI_MODEL` in `.env` |
+
+Restart the server after a change. To check that nothing else got worse, run the tests in [`benchmark/`](benchmark/).
+
+**Good to know**
+
+- Records and certificates are kept in `data/` on this computer. Git ignores it. Resumes are not kept, only what they list.
+- Only this computer can open the page. To let others in, set `HOST=0.0.0.0` in `.env`, and keep it on an internal network, because there is no login.
+- To try the files in `benchmark/samples/`, set `TESTING=1` in `.env`. Without it, the LLM rightly refuses them, because they say they are not real certificates.
 
 ## How a file is read
 
@@ -39,6 +93,21 @@ flowchart TD
 
 Each step does the work it is best at. Judging what a document *is*, and which value is which, goes to a classifier. Finding and copying exact values goes to code. Whatever is left uncertain goes to a small LLM and then to a person.
 
+### What happens, step by step
+
+1. **Upload.** The page sends the file as a normal request. The server checks its size and its first bytes, not only its name, and gives it to a background worker.
+2. **Pages.** PDF pages are turned into pictures. Phone photos are turned the way they were held.
+3. **OCR.** RapidOCR runs the open PP-OCRv6 (small) models on our own processor, without a graphics card. One model finds the lines of text and another reads them. If the text comes out badly or sideways, the page is turned and read again.
+4. **Candidates.** Our code puts the lines in reading order and lists every possible name, date and ID, and every known certification.
+5. **Hiding.** Each ID is replaced by a placeholder such as `[ID1]`. Emails, phone numbers and links are removed.
+6. **Jev.** One request asks what kind of document it is, and which candidate is the holder, the issue date, the expiry date, the ID and the certification. Jev answers with a choice and a probability, never with text of its own.
+7. **Decision.** Our cut-offs turn the probabilities into read, blocked or unsure. Dates and periods such as "valid for 12 months" are worked out by code.
+8. **LLM, only when unsure.** The LLM gets the page picture. Its values count only if they are printed on the page, and it cannot let in a file that Jev doubts.
+9. **Person.** The page points at each value it found, and the person confirms or corrects it.
+10. **Saving.** The record goes into the database and the file is stored as PDF. A message over SSE tells every open page to refresh.
+
+In **LLM only**, steps 3 to 8 are replaced by one request with the page picture.
+
 ## Architecture decisions
 
 **Decided** means agreed. **Proposed** means it is the current plan, but has not been confirmed or tested.
@@ -59,9 +128,9 @@ Each step does the work it is best at. Judging what a document *is*, and which v
 
 **Trade-off:** more parts to build and test than a single model call.
 
-### 2. Use Jev for the "is it a certification?" gate (decided, tested on made-up files)
+### 2. Use Jev for judging and picking (decided, tested on made-up files)
 
-**Decision:** Jev, a classification model from TypeSafe AI, answers a few yes/no questions about the OCR text. Our code turns the answers into pass, block or ask a person.
+**Decision:** Jev, a classification model from TypeSafe AI, answers questions about the OCR text. It says what kind of document it is, and picks which name, date and ID are the right ones. Our code turns the answers into a decision.
 
 **Why:** it picks from answers we define and cannot write text, so it has nothing to make up. It gives a probability for each answer, which we can set cut-offs on. Its [listed price](https://typesafe.ai/pricing) is very low.
 
@@ -106,7 +175,7 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 **Decision:** PNG and JPEG files are converted, so storage has one format.
 
-**Detail (proposed):** OCR reads the original image, because converting first can blur small text.
+**Detail:** OCR reads the original image, because converting first can blur small text.
 
 ### 7. Server-Sent Events for live updates (decided)
 
@@ -114,17 +183,19 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 **Why:** updates only travel from the server to the page, and uploads are normal requests. SSE is plain HTTP and browsers reconnect by themselves. The expected load is about 100 connections at most.
 
-**What it needs (proposed):** HTTP/2, a regular keep-alive signal, no proxy buffering, and a list refresh after reconnecting.
+**What it needs:** a regular keep-alive signal, no proxy buffering, and a list refresh after reconnecting. These are built in. Behind a proxy it also needs HTTP/2, because older connections allow only about six per browser.
 
 ### 8. No login, organised by person (decided)
 
-**Decision:** there is no sign-in. Records are grouped under each person.
+**Decision:** there is no sign-in. The list can be grouped by person or by certification.
 
 **Trade-off:** anyone who can reach the page can see everything, including personal details. Keeping it on an internal network or VPN is proposed for that reason.
 
-### 9. One server and one database (proposed)
+### 9. One server and one database (built with SQLite, PostgreSQL proposed)
 
-**Plan:** a Python server, PostgreSQL and a private file folder. Uploads wait in a queue in the database, so a restart does not lose them.
+**Now:** one Python server, one SQLite file and one private folder. Nothing else has to be installed, which makes it easy to test. A restart loses files that were not confirmed yet.
+
+**Proposed for the whole team:** PostgreSQL, with the upload queue in the database.
 
 **Why:** the load is small, so more services would add work without a benefit.
 
@@ -162,6 +233,17 @@ The one mistake of the small LLM was accepting a post about somebody else's cert
 | 2. Rules on 16 blind files: 3 of 16 | OCR had read 53 of 55 values correctly. The wording rules were the weak part | Code lists the candidates, and Jev picks |
 | 3. Jev picks on 20 new files with real logos: 18 of 20 | It never let a wrong file in, but it asked a person too often | Cut-offs, a question about news, and an LLM for unsure files |
 | 4. The gates on 30 new files: 27 of 30 | See above | Two small fixes, and one open problem |
+
+### Speed
+
+Speed was not a reason to choose the gates, but they are not slower. These are 15 of the made-up files, uploaded one at a time to the app on a computer with four processor cores:
+
+| Route | Typical time | Range |
+|---|---|---|
+| Jev + LLM (gates) | 1.3 seconds | 1.0 to 2.4 |
+| LLM only | 1.9 seconds | 1.5 to 2.7 |
+
+Almost all of the gates' time is OCR. Jev itself takes about 0.1 seconds. None of these 15 files needed the LLM. When one does, it adds about 2 seconds. Many uploads at once make the gates slower, because OCR uses our own processor. The LLM route does not have that problem.
 
 ### What this taught us
 

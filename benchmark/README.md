@@ -14,20 +14,14 @@ There are four sets of made-up files. Every person, ID and signature is invented
 
 - **`samples/`** (30 files, answers in `answers.json`): written together with the rules, so the rules score too well on it.
 - **`samples-blind/`** (16 files, answers in `answers-blind.json`): written by a separate AI agent that was told not to look at the rules. It was used while building `pick`, so it is only blind for `rules` and `jev`.
-- **`samples-logo/`** (20 files, answers in `answers-logo.json`): written by another separate agent, with real provider logos on pages stamped SPECIMEN. This repo is public, so the files themselves are not in it. Create them with `python make_logos.py`, after installing `requirements-dev.txt`.
+- **`samples-logo/`** (20 files, answers in `answers-logo.json`): written by another separate agent, with real provider logos on pages stamped SPECIMEN. This repo is public, so the files themselves are not in it. Create them with `python make_logos.py`, after installing `../requirements-dev.txt`.
 - **`samples-fresh/`** (30 files, answers in `answers-fresh.json`): written by a separate agent for the final test. Also not in the repo. Create them with `python make_fresh.py`.
 
 All four have now been used to improve something. Once rules or questions are changed because of a set, that set is no longer blind and a new one is needed.
 
 ## Running it
 
-You need Python 3.11 or newer.
-
-```bash
-pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and fill in your keys. Git ignores `.env`. The rules need no key.
+Install the requirements and fill in `.env` as described in the [main README](../README.md#how-to-use-it). The rules need no key. Then run these commands from this folder.
 
 See exactly what Jev would get, without sending anything:
 
@@ -69,11 +63,13 @@ Prices are set in `score.py` and models in `.env`. Check both before quoting a c
 python -m reader.logo
 ```
 
-They are kept in `.cache/`, not in this public repo. Workato is not covered, and the current Red Hat logo is probably missed.
+Run that one from the main folder.
+
+The logos are kept in `.cache/`, not in this public repo. Workato is not covered, and the current Red Hat logo is probably missed.
 
 ## What to review
 
-The Jev questions and cut-offs are in [`reader/jev_questions.json`](reader/jev_questions.json) and [`reader/pick_questions.json`](reader/pick_questions.json). They are a draft, and the cut-offs are starting guesses.
+The Jev questions and cut-offs are in [`reader/jev_questions.json`](../reader/jev_questions.json) and [`reader/pick_questions.json`](../reader/pick_questions.json). They are a draft, and the cut-offs are starting guesses.
 
 ## The first set
 
@@ -138,7 +134,7 @@ Write their answers in `my-files/answers.json`, in the same format as `answers.j
 ## Rebuilding the set
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r ../requirements-dev.txt
 ```
 
 ```bash
@@ -147,4 +143,4 @@ python make_samples.py
 
 It needs a Chromium browser. Set `CHROMIUM` to its path if it isn't found.
 
-The blind set has its own script, `make_blind.py`. Run the tests with `pytest -q`; they contact no outside service.
+The blind set has its own script, `make_blind.py`. Run the tests with `pytest -q`; they contact no outside service. The app has its own tests: run `python -m pytest -q app` from the main folder.

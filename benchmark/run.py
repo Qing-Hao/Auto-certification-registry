@@ -3,25 +3,20 @@ import argparse, json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent.parent))  # reader/ is in the main folder
 from reader import ocr, rules
+from reader.config import load_env
 from score import report
 
 HERE = Path(__file__).parent
 KEYS = {"jev": ["TYPESAFE_API_KEY"], "pick": ["TYPESAFE_API_KEY"], "llm": ["OPENAI_API_KEY"], "gated": ["TYPESAFE_API_KEY", "OPENAI_API_KEY"]}
 
 
-def load_env():
-    env = HERE / ".env"
-    for line in env.read_text(encoding="utf-8").splitlines() if env.exists() else []:
-        key, eq, value = line.partition("=")
-        if eq and value.strip() and not line.lstrip().startswith("#"):
-            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
-
-
 def reader(setup):
     if setup == "rules": return lambda doc, path: rules.decide(doc)
     from importlib import import_module
-    return import_module(f"reader.{setup}").Reader()
+    module = import_module(f"reader.{setup}")
+    return module.Reader(testing=True) if setup in ("llm", "gated") else module.Reader()
 
 
 def main():
@@ -61,7 +56,7 @@ def main():
         with ThreadPoolExecutor(4 if a.setup in KEYS else 1) as pool:
             results = list(pool.map(one, zip(cases, docs, paths)))
         (out / f"{label}-{n}.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
-        errors = [r for r in results if r["outcome"] == "error"]
+        errors = [r for r in results if r["outcome"] == "error" or r.get("llm_said") == "unavailable"]
         print(f"{label} run {n}: {len(results)} files, {len(errors)} errors" + (f" (first: {errors[0]['reason']})" if errors else ""))
     print(report(cases, out))
 

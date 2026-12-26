@@ -9,3 +9,6 @@ typesafe-sdk
 openai
 resvg-py
 requests
+fastapi
+uvicorn
+python-multipart
