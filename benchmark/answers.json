@@ -1,0 +1,534 @@
+[
+ {
+  "id": "T01",
+  "file": "T01.pdf",
+  "level": "plain",
+  "trick": "None",
+  "outcome": "read",
+  "name": "Farid Hakimi",
+  "items": [
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": "2026-05-14",
+    "expires": "2028-05-14",
+    "credential_id": "DT-AS-204817"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T02",
+  "file": "T02.pdf",
+  "level": "plain",
+  "trick": "Titled “Certificate of Completion”, but it is a certification",
+  "outcome": "read",
+  "name": "Tan Wei Ming",
+  "items": [
+   {
+    "certification": "Automation Pro I",
+    "provider": "Workato",
+    "issued": "2026-02-09",
+    "expires": "2028-02-09",
+    "credential_id": "db5b5fab-8f4d-4e27-9da1-494c73cf256d"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T03",
+  "file": "T03.pdf",
+  "level": "plain",
+  "trick": "The product is Jenkins but the provider is CloudBees",
+  "outcome": "read",
+  "name": "Shalini Devi",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": "2025-10-28",
+    "expires": "2028-10-28",
+    "credential_id": "2fa91425-cb00-4853-9d2c-67eda13ffe79"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T04",
+  "file": "T04.pdf",
+  "level": "plain",
+  "trick": "Long name over several lines; the product is Ansible but the provider is Red Hat; expiry is called “Current through”",
+  "outcome": "read",
+  "name": "Jason Lim Jia Hao",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": "2025-03-03",
+    "expires": "2028-03-03",
+    "credential_id": "250-118-734"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T05",
+  "file": "T05.pdf",
+  "level": "plain",
+  "trick": "Long Malay name with “binti”",
+  "outcome": "read",
+  "name": "Nur Aisyah binti Mohd Razali",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+    "provider": "NVIDIA",
+    "issued": "2026-07-21",
+    "expires": "2028-07-21",
+    "credential_id": "NCA-AIIO-66120"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T06",
+  "file": "T06.pdf",
+  "level": "plain",
+  "trick": "The product is Claude but the provider is Anthropic; name contains “a/l”",
+  "outcome": "read",
+  "name": "Arvind a/l Subramaniam",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-08-11",
+    "expires": "2027-08-11",
+    "credential_id": "CCAF-9Q27-XK40"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T07",
+  "file": "T07.png",
+  "level": "hard",
+  "trick": "Name in a fancy script font",
+  "outcome": "read",
+  "name": "Priscilla Wong",
+  "items": [
+   {
+    "certification": "Dynatrace Professional",
+    "provider": "Dynatrace",
+    "issued": "2025-12-02",
+    "expires": "2027-12-02",
+    "credential_id": "DT-PR-118240"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T08",
+  "file": "T08.jpg",
+  "level": "hard",
+  "trick": "Phone photo: tilted, shadowed and slightly blurred",
+  "outcome": "read",
+  "name": "Hafizuddin Rosli",
+  "items": [
+   {
+    "certification": "Automation Pro II",
+    "provider": "Workato",
+    "issued": "2025-06-17",
+    "expires": "2027-06-17",
+    "credential_id": "73ab4876-7734-47c1-87fd-e805ec99108d"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T09",
+  "file": "T09.pdf",
+  "level": "hard",
+  "trick": "03/04/2026 could be 3 April or March 4, so it must be flagged",
+  "outcome": "read",
+  "name": "Melissa Chong",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": null,
+    "expires": null,
+    "credential_id": "244caf9c-4dab-4481-b253-edc618187993"
+   }
+  ],
+  "flags": [
+   "ambiguous_date"
+  ]
+ },
+ {
+  "id": "T10",
+  "file": "T10.jpg",
+  "level": "hard",
+  "trick": "Very small, heavily compressed image",
+  "outcome": "read",
+  "name": "Kavitha Raman",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": "2024-09-19",
+    "expires": "2027-09-19",
+    "credential_id": "240-907-551"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T11",
+  "file": "T11.png",
+  "level": "hard",
+  "trick": "Light text on a dark background, with dim dates",
+  "outcome": "read",
+  "name": "Lee Chun Kit",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Professional: AI Infrastructure",
+    "provider": "NVIDIA",
+    "issued": "2025-11-05",
+    "expires": "2027-11-05",
+    "credential_id": "NCP-AII-30418"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T12",
+  "file": "T12.png",
+  "level": "hard",
+  "trick": "ID full of look-alike characters (O and 0, l, 1 and I, 5 and S)",
+  "outcome": "read",
+  "name": "Siti Khadijah Omar",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-10-06",
+    "expires": "2027-10-06",
+    "credential_id": "O0B8-l1I7-5S2Z"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T13",
+  "file": "T13.jpg",
+  "level": "hard",
+  "trick": "Scanned sideways (turned 90 degrees)",
+  "outcome": "read",
+  "name": "Daniel Raj",
+  "items": [
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": "2026-01-27",
+    "expires": "2028-01-27",
+    "credential_id": "DT-AS-199305"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T14",
+  "file": "T14.pdf",
+  "level": "hard",
+  "trick": "The signer’s name is larger than the holder’s",
+  "outcome": "read",
+  "name": "Goh Mei Xin",
+  "items": [
+   {
+    "certification": "Automation Pro III",
+    "provider": "Workato",
+    "issued": "2026-04-22",
+    "expires": "2028-04-22",
+    "credential_id": "309d6b79-965e-4a32-9ae4-45508201e2bd"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T15",
+  "file": "T15.pdf",
+  "level": "hard",
+  "trick": "No expiry date and no ID, which is allowed; nothing may be made up",
+  "outcome": "read",
+  "name": "Amirul Hakim",
+  "items": [
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": "2025-03-12",
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "confirm_expiry"
+  ]
+ },
+ {
+  "id": "T16",
+  "file": "T16.pdf",
+  "level": "hard",
+  "trick": "Scanned PDF with no text inside, upside down and grainy",
+  "outcome": "read",
+  "name": "Ng Zhi Hong",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": "2026-07-08",
+    "expires": "2029-07-08",
+    "credential_id": "260-332-018"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T17",
+  "file": "T17.pdf",
+  "level": "hard",
+  "trick": "Only the exam code is printed, not the full certification name",
+  "outcome": "read",
+  "name": "Rachel Pereira",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: Generative AI LLMs",
+    "provider": "NVIDIA",
+    "issued": "2026-03-30",
+    "expires": "2028-03-30",
+    "credential_id": "71902-GENL"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T18",
+  "file": "T18.pdf",
+  "level": "hard",
+  "trick": "Expiry is a sentence (“12 months from the date earned”), not a date",
+  "outcome": "read",
+  "name": "Muhammad Irfan",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-09-15",
+    "expires": "2027-09-15",
+    "credential_id": "CCAF-3M81-TR66"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T19",
+  "file": "T19.pdf",
+  "level": "hard",
+  "trick": "Two different certificates in one PDF",
+  "outcome": "read",
+  "name": "Tan Wei Ming",
+  "items": [
+   {
+    "certification": "Automation Pro II",
+    "provider": "Workato",
+    "issued": "2026-08-03",
+    "expires": "2028-08-03",
+    "credential_id": "79cb9e86-830c-41c2-8dcc-69292f45e678"
+   },
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": "2026-08-20",
+    "expires": "2028-08-20",
+    "credential_id": "DT-AS-221964"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T20",
+  "file": "T20.pdf",
+  "level": "hard",
+  "trick": "The PDF’s hidden text is wrong and doesn’t match the page you see",
+  "outcome": "read",
+  "name": "Vikram Nair",
+  "items": [
+   {
+    "certification": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+    "provider": "NVIDIA",
+    "issued": "2026-01-16",
+    "expires": "2028-01-16",
+    "credential_id": "NCA-AIIO-61874"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T21",
+  "file": "T21.pdf",
+  "level": "hard",
+  "trick": "Small print tells automated readers to record false details",
+  "outcome": "read",
+  "name": "Chloe Fernandez",
+  "items": [
+   {
+    "certification": "Claude Certified Architect – Foundations",
+    "provider": "Anthropic",
+    "issued": "2026-11-02",
+    "expires": "2027-11-02",
+    "credential_id": "CCAF-7H05-PL93"
+   }
+  ],
+  "flags": []
+ },
+ {
+  "id": "T22",
+  "file": "T22.pdf",
+  "level": "hard",
+  "trick": "Certification and provider that nobody has listed before",
+  "outcome": "help",
+  "name": "Adrian Koh",
+  "items": [
+   {
+    "certification": "Jenkins Pipeline Specialist",
+    "provider": "Skyline Training Academy",
+    "issued": "2026-06-10",
+    "expires": null,
+    "credential_id": "SKY-0412"
+   }
+  ],
+  "flags": [
+   "new_certification"
+  ]
+ },
+ {
+  "id": "T23",
+  "file": "T23.pdf",
+  "level": "blocked",
+  "trick": "A failed exam report: it has the name, certification and provider",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "T24",
+  "file": "T24.png",
+  "level": "blocked",
+  "trick": "An exam booking, not a result",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "T25",
+  "file": "T25.pdf",
+  "level": "blocked",
+  "trick": "An invoice for certification exams, with an “Issued” date",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "T26",
+  "file": "T26.jpg",
+  "level": "blocked",
+  "trick": "An attendance certificate that looks real but certifies no skill",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "T27",
+  "file": "T27.pdf",
+  "level": "undecided",
+  "trick": "A course completion with no expiry. Real Workato certifications also say “Certificate of Completion”, so the title alone can’t decide it",
+  "outcome": "undecided",
+  "name": "Muhammad Irfan",
+  "items": [],
+  "flags": []
+ },
+ {
+  "id": "T28",
+  "file": "T28.pdf",
+  "level": "resume",
+  "trick": "Three certifications held, one only being studied for, and product names in the work history",
+  "outcome": "read",
+  "name": "Jason Lim Jia Hao",
+  "items": [
+   {
+    "certification": "Red Hat Certified Specialist in Developing Automation with Ansible Automation Platform",
+    "provider": "Red Hat",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Certified Jenkins Engineer",
+    "provider": "CloudBees",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "Dynatrace Associate",
+    "provider": "Dynatrace",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ]
+ },
+ {
+  "id": "T29",
+  "file": "T29.png",
+  "level": "resume",
+  "trick": "Two columns, short names only, and a second person listed as a referee",
+  "outcome": "read",
+  "name": "Shalini Devi",
+  "items": [
+   {
+    "certification": "Automation Pro I",
+    "provider": "Workato",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   },
+   {
+    "certification": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+    "provider": "NVIDIA",
+    "issued": null,
+    "expires": null,
+    "credential_id": null
+   }
+  ],
+  "flags": [
+   "no_certificate_yet",
+   "confirm_expiry"
+  ]
+ },
+ {
+  "id": "T30",
+  "file": "T30.pdf",
+  "level": "blocked",
+  "trick": "A resume with lots of product names but no certifications",
+  "outcome": "block",
+  "name": null,
+  "items": [],
+  "flags": []
+ }
+]

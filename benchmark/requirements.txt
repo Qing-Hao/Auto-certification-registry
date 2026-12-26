@@ -1,0 +1,7 @@
+playwright
+pillow
+numpy
+opencv-python-headless
+reportlab
+pypdfium2
+pdfplumber
