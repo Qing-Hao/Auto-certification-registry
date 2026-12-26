@@ -1,4 +1,4 @@
-import { $, api, data, esc, fmt, onLive, same } from './shared.js';
+import { $, api, data, esc, fmt, label, onLive } from './shared.js';
 import { gridScan, wait } from './scan.js';
 
 const ROUTES = {
@@ -128,7 +128,7 @@ function blocked(r) {
 const OUTCOME = { read: 'Read', help: 'Needs a person', block: 'Blocked' };
 function compare() {
   const { gates: a, llm: b } = cur.results, rows = [['Result', OUTCOME[a.outcome], OUTCOME[b.outcome]], ['Processing time', secs(a.times.total), secs(b.times.total), 1], ['Reason', a.reason, b.reason, 1], ['Name', a.name, b.name]], many = Math.max(a.items.length, b.items.length) > 1;
-  const left = [...b.items], pairs = a.items.map(i => { const at = left.findIndex(x => x.certification && i.certification && same(x.certification, i.certification)); return [i, left.splice(at < 0 ? 0 : at, 1)[0]]; }).concat(left.map(x => [undefined, x]));
+  const left = [...b.items], pairs = a.items.map(i => { const at = left.findIndex(x => x.certification && i.certification && label(x.certification) === label(i.certification)); return [i, left.splice(at < 0 ? 0 : at, 1)[0]]; }).concat(left.map(x => [undefined, x]));
   pairs.forEach(([x, y], n) => FIELDS.forEach(([k, l]) => rows.push([many ? `${l} ${n + 1}` : l, value(k, x?.[k]), value(k, y?.[k])])));
   const differ = ([, x, y, info]) => !info && (x || '').toLowerCase() !== (y || '').toLowerCase(), n = rows.filter(differ).length;
   show(`${count()}<div><div class="strip"><h2 tabindex="-1">${n ? `${n} ${n === 1 ? 'difference' : 'differences'} between the two` : 'Both ways gave the same result'}</h2><span>${esc(cur.pdf)}</span></div>
@@ -139,14 +139,21 @@ function compare() {
 
 // ---------- checking and saving
 const WARN = { check_id: ['id', 'Some letters look alike (I, l, 1, O, 0). Compare it with the page.'], hidden_text_differs: ['id', 'The text inside this PDF doesn’t match the page. Compare the ID.'], ambiguous_date: ['iss', 'It isn’t clear which number is the day and which is the month.'], dates_out_of_order: ['exp', 'The expiry date is before the issue date. Check both.'] };
+// The certifications we know or already list under this name.
+const listed = name => [...data.known, ...data.held.map(h => ({ name: h.certification, provider: h.provider, category: h.category }))].filter(k => label(k.name) === label(name));
+// One certification under two provider names would show up twice in the list, so ask before that happens.
+function twice(x, n) {
+  const all = listed(x.cert); if (!x.cert.trim() || !all.length || all.some(k => label(k.provider) === label(x.prov))) return '';
+  return `<p class="dup">Already listed under ${esc(all[0].provider)}. <button type="button" class="lk" data-prov="${esc(all[0].provider)}" data-for="${n}">Use ${esc(all[0].provider)}</button></p>`;
+}
 function check(r) {
-  const s = cur, cv = r.kind === 'resume', known = n => data.known.find(k => same(k.name, n)) || data.held.map(h => ({ name: h.certification, category: h.category })).find(k => same(k.name, n));
+  const s = cur, cv = r.kind === 'resume', known = n => listed(n)[0];
   s.who = r.name || ''; s.kind = r.kind;
   s.items = (r.items.length ? r.items : [{}]).map(i => ({ cert: i.certification || '', prov: i.provider || '', cat: known(i.certification || '')?.category || 'Other', iss: i.issued || '', exp: i.expires || '', id: i.credential_id || '', never: false }));
   const warn = Object.fromEntries((r.flags || []).filter(f => WARN[f]).map(f => WARN[f]));
   const item = (x, n) => {
     const field = (k, label, type = 'text', more = '') => `<label class="f">${label}<input id="${k}${n}" data-n="${n}" data-k="${k}" type="${type}" value="${esc(x[k])}" ${more}>${warn[k] ? `<small class="q">${warn[k]}</small>` : ''}<span class="e" id="${k}${n}-e"></span></label>`;
-    return `<fieldset id="fs${n}">${s.items.length > 1 || cv ? `<div class="fh"><h3>Certification ${n + 1}</h3><button type="button" class="lk" data-rm="${n}">Leave out</button></div>` : ''}<div class="grid"><div class="full">${field('cert', 'Certification name', 'text', 'list="certn" autocomplete="off"')}</div>${field('prov', 'Provider')}<label class="f">Category<select id="cat${n}" data-n="${n}" data-k="cat">${data.categories.map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>${field('iss', 'Issue date (optional)', 'date')}<div>${field('exp', 'Expiry date', 'date')}<label class="tick"><input type="checkbox" id="never${n}" data-n="${n}" data-k="never">No expiry</label></div><div class="full">${field('id', 'Credential ID (optional)')}</div></div></fieldset>`;
+    return `<fieldset id="fs${n}">${s.items.length > 1 || cv ? `<div class="fh"><h3>Certification ${n + 1}</h3><button type="button" class="lk" data-rm="${n}">Leave out</button></div>` : ''}<div class="grid"><div class="full">${field('cert', 'Certification name', 'text', 'list="certn" autocomplete="off"')}</div><div>${field('prov', 'Provider')}<div id="dup${n}" role="status">${twice(x, n)}</div></div><label class="f">Category<select id="cat${n}" data-n="${n}" data-k="cat">${data.categories.map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>${field('iss', 'Issue date (optional)', 'date')}<div>${field('exp', 'Expiry date', 'date')}<label class="tick"><input type="checkbox" id="never${n}" data-n="${n}" data-k="never">No expiry</label></div><div class="full">${field('id', 'Credential ID (optional)')}</div></div></fieldset>`;
   };
   const why = r.outcome === 'help' ? `<p class="note look"><b>Please look closely.</b> ${esc(r.reason ? r.reason[0].toUpperCase() + r.reason.slice(1) + '.' : 'This certification isn’t on our list yet, or a detail is missing.')} ${esc(r.hint ? r.hint + '.' : '')}</p>` : r.outcome === 'block' ? '<p class="note look"><b>This file was blocked at first.</b> Fill in the details yourself if it really is a certificate.</p>' : '';
   show(`${count()}<form id="cf" novalidate><div class="strip"><h2 tabindex="-1">Check the details before adding</h2><span>${esc(s.pdf)}</span></div>${timeStrip(r.times)}${why}<p class="note">${cv ? 'These came from a resume, so they’ll be marked “No certificate yet” until the certificate itself is dropped in.' : 'Compare with the page and correct anything that was misread. Nothing is added until you confirm.'}</p><div class="check"><div class="plate">${s.pages.map((_, n) => `<div class="paper" style="margin-bottom:14px"><img src="/api/jobs/${s.id}/pages/${n}?t=${Date.now()}" alt="Page ${n + 1} of your file" loading="lazy"></div>`).join('')}<p>${cv ? 'The resume itself is not kept' : `Will be stored as ${esc(s.pdf)}`}</p></div><div class="fm"><div class="grid"><label class="f full">Name<input id="who" list="people" value="${esc(s.who)}" autocomplete="off">${s.who ? '' : '<small class="q">No name was found.</small>'}<span class="e" id="who-e"></span></label></div>${s.items.map(item).join('')}<div role="alert"><p class="e" id="save-e" style="margin-top:14px"></p></div><div class="acts"><button class="btn" id="save">Add to the list</button><button type="button" class="btn alt" data-a="next">Discard this file</button></div></div></div></form>`);
@@ -174,7 +181,8 @@ async function save() {
 // ---------- events
 stage.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const { a, use, rm } = b.dataset;
+  const { a, use, rm, prov } = b.dataset;
+  if (prov !== undefined) { const n = b.dataset.for; $('prov' + n).value = cur.items[n].prov = prov; $('dup' + n).innerHTML = ''; $('prov' + n).focus(); }
   if (a === 'cancel') idle();
   if (a === 'next') next();
   if (a === 'again') { const f = cur.file; leave(); read(f); }
@@ -187,6 +195,7 @@ stage.addEventListener('input', e => {
   if (t.id === 'who') cur.who = t.value;
   if (!k) return;
   cur.items[n][k] = k === 'never' ? t.checked : t.value;
+  if (k === 'cert' || k === 'prov') $('dup' + n).innerHTML = twice(cur.items[n], n);
   if (k === 'never') { $('exp' + n).disabled = t.checked; if (t.checked) { $('exp' + n).value = cur.items[n].exp = ''; $('exp' + n + '-e').textContent = ''; $('exp' + n).removeAttribute('aria-invalid'); } }
 });
 stage.addEventListener('change', e => {

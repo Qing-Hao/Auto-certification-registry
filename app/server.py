@@ -107,23 +107,35 @@ def page(id: str, n: int):
     return Response(out.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
-class Item(BaseModel):
-    certification: str = Field(min_length=1, max_length=200)
-    provider: str = Field(min_length=1, max_length=200)
-    category: Literal[tuple(CATEGORIES)]
-    issued: str | None = None
-    expires: str | None = None
-    credential_id: str | None = Field(None, max_length=200)
-
-    @field_validator("certification", "provider")
+class Tidy(BaseModel):
+    @field_validator("certification", "provider", "person", check_fields=False)
     @classmethod
     def tidy(cls, v):
         if not v.strip(): raise ValueError("empty")
         return " ".join(v.split())
 
-    @field_validator("issued", "expires")
+    @field_validator("issued", "expires", check_fields=False)
     @classmethod
     def real_date(cls, v): return date.fromisoformat(v).isoformat() if v else None
+
+
+class Certification(Tidy):
+    certification: str = Field(min_length=1, max_length=200)
+    provider: str = Field(min_length=1, max_length=200)
+    category: Literal[tuple(CATEGORIES)]
+
+
+class Details(Tidy):
+    issued: str | None = None
+    expires: str | None = None
+    credential_id: str | None = Field(None, max_length=200)
+
+
+class Item(Certification, Details): pass
+
+
+class Entry(Details):
+    person: str = Field(min_length=1, max_length=200)
 
 
 class Confirmed(BaseModel):
@@ -141,9 +153,33 @@ def confirm(id: str, c: Confirmed):
     items = [i.model_dump() for i in c.items]
     person, out, unused = app.state.registry.add(c.name, items, proof, file)
     app.state.usage.confirm(j, person, items)
-    for f in unused: (DATA / "files" / f).unlink(missing_ok=True)
-    app.state.jobs.remove(id); app.state.live.tell(dict(type="registry"))
+    app.state.jobs.remove(id); changed(unused)
     return {"person": person, "items": out}
+
+
+def changed(unused):
+    """After every change to the list: delete files that no entry uses, and tell every open page."""
+    for f in unused: (DATA / "files" / f).unlink(missing_ok=True)
+    app.state.live.tell(dict(type="registry"))
+
+
+def edited(result):
+    if result is None: raise HTTPException(404, "This entry is no longer here. Someone may have changed or removed it.")
+    joined, unused = result; changed(unused)
+    return {"joined": joined}
+
+
+@app.put("/api/held/{id}")
+def edit_entry(id: int, e: Entry): return edited(app.state.registry.edit(id, e.model_dump()))
+
+
+@app.delete("/api/held/{id}")
+def remove_entry(id: int):
+    changed(app.state.registry.remove(id)); return {}
+
+
+@app.put("/api/certifications")
+def edit_certification(key: str, c: Certification): return edited(app.state.registry.edit_certification(key, c.model_dump()))
 
 
 def store(j, target):

@@ -127,3 +127,46 @@ def test_cost_page_is_served_but_not_linked(client):
     r = client.get("/cost")
     assert r.status_code == 200 and "noindex" in r.headers["x-robots-tag"]
     assert "/cost" not in client.get("/").text and "/cost" not in client.get("/app.js").text
+
+
+def save(client, person="Ana", kind="certificate", **change):
+    job = send(client)
+    return client.post(f"/api/jobs/{job['id']}/confirm", json=dict(name=person, kind=kind, items=[{**ITEM, **change}]))
+
+
+def held(client): return client.get("/api/registry").json()["held"]
+
+
+def test_names_match_without_capitals_and_punctuation(client):
+    save(client, certification="Claude Certified Architect – Foundations", provider="Anthropic")
+    assert save(client, certification="claude certified architect - foundations", provider="ANTHROPIC").json()["items"] == ["Updated with the newer certificate"]
+    assert save(client, certification="C++ Associate").json()["items"] == save(client, certification="C# Associate").json()["items"] == ["Added with its certificate"]
+
+
+def test_two_provider_names_can_be_joined(client, tmp_path):
+    save(client, "Ana", certification="Neo4j Certified Professional", provider="Neo4j", expires=None)
+    save(client, "Ana", certification="Neo4j Certified Professional", provider="Neo4j GraphAcademy")
+    save(client, "Ben", certification="Neo4j Certified Professional", provider="Neo4j GraphAcademy")
+    key = next(h["key"] for h in held(client) if h["provider"] != "Neo4j")
+    r = client.put("/api/certifications", params={"key": key}, json=dict(certification="Neo4j Certified Professional", provider="Neo4j", category="Data & AI"))
+    assert r.json() == {"joined": 1}
+    left = held(client)
+    assert [(h["person"], h["provider"], h["category"], h["expires"]) for h in left] == [("Ana", "Neo4j", "Data & AI", None), ("Ben", "Neo4j", "Data & AI", ITEM["expires"])]
+    assert {f.name for f in (tmp_path / "files").iterdir()} == {h["file"] for h in left}
+
+
+def test_a_certificate_wins_over_a_resume_when_joined(client):
+    save(client, "Ana", "resume", expires=None); save(client, "Anna")
+    wrong = next(h for h in held(client) if h["person"] == "Ana")
+    assert client.put(f"/api/held/{wrong['id']}", json=dict(person="anna", issued=None, expires=None, credential_id=None)).json() == {"joined": 1}
+    assert [h["proof"] for h in held(client)] == [1]
+
+
+def test_entries_can_be_changed_and_removed(client, tmp_path):
+    save(client); one = held(client)[0]; body = dict(person="Ana Lim", issued="2026-02-01", expires=None, credential_id="B-9")
+    assert client.put(f"/api/held/{one['id']}", json=body).json() == {"joined": 0}
+    now = held(client)[0]; assert {k: now[k] for k in body} == body and now["file"] == one["file"]
+    assert client.put(f"/api/held/{one['id']}", json={**body, "person": " "}).status_code == 422
+    client.delete(f"/api/held/{one['id']}")
+    assert held(client) == [] and not list((tmp_path / "files").iterdir())
+    assert client.put(f"/api/held/{one['id']}", json=body).status_code == 404 and client.put("/api/certifications?key=x", json=dict(certification="a", provider="b", category="Other")).status_code == 404

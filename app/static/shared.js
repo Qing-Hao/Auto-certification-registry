@@ -1,6 +1,7 @@
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-export const same = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+// Certification and provider names match without capitals, spacing and punctuation. The server does the same in registry.py.
+export const label = s => s.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
 export const byAlphabet = (a, b) => a.localeCompare(b);
 
 // Dates are plain YYYY-MM-DD text, read in local time.

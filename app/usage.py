@@ -4,20 +4,20 @@ from datetime import datetime, timezone
 
 from reader.prices import usd
 
-from .registry import same
+from .registry import label, same
 
-LABELS = {"certification": "Certification", "provider": "Provider", "issued": "Issue date", "expires": "Expiry date", "credential_id": "Credential ID"}
+DETAILS = {"certification": "Certification", "provider": "Provider", "issued": "Issue date", "expires": "Expiry date", "credential_id": "Credential ID"}
 
 
 def corrections(result, person, items):
     """Which details differ between what was read and what the person confirmed."""
-    alike = lambda k, a, b: (a or "") == (b or "") if k in ("issued", "expires", "credential_id") else same(a or "", b or "")
+    alike = lambda k, a, b: (a or "") == (b or "") if k in ("issued", "expires", "credential_id") else same(a or "", b or "") if k == "name" else label(a or "") == label(b or "")
     out = [] if alike("name", result["name"], person) else ["Name"]
     left = list(result["items"])
     for i in items:
-        found = next((x for x in left if same(x["certification"] or "", i["certification"])), left[0] if left else None)
+        found = next((x for x in left if label(x["certification"] or "") == label(i["certification"])), left[0] if left else None)
         if found in left: left.remove(found)
-        out += [label for k, label in LABELS.items() if not alike(k, (found or {}).get(k), i[k])]
+        out += [title for k, title in DETAILS.items() if not alike(k, (found or {}).get(k), i[k])]
     return out + ["Left out"] * len(left)
 
 

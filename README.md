@@ -54,6 +54,13 @@ You need Python 3.14, and keys for [TypeSafe](https://typesafe.ai) (Jev) and Ope
 
 **The certification list** can be grouped by certification or by person. It starts with what expires in the next 90 days.
 
+**Editing saved entries:** open a certification in the list.
+
+- **Edit** or **Remove** changes one person's entry.
+- **Edit name, provider or category** changes it for everyone who has it.
+
+**Same or different?** Two certificates count as the same certification when both the name and the provider match. Capitals, spaces and punctuation are ignored. So "Neo4j" and "Neo4j GraphAcademy" are two different ones, until someone joins them by giving both the same provider name. Before saving, the page warns when a certification is already listed under another provider. If one person has the same certification twice, only the certificate that expires last is kept.
+
 **Cost and performance** are at http://localhost:8000/cost. The page is not linked from anywhere, but it is only hidden, not protected: anyone who can open the app and knows the address can see it. For every file it shows the person, the time of each step, the tokens, the estimated cost, and which details had to be corrected before saving. The records are in `data/usage.db`. File names are kept for every upload, but a person's name only after the details are saved.
 
 **Adjusting it to your certificates**
@@ -192,7 +199,7 @@ These are estimates from list prices in December 2026, assuming about 1,100 inpu
 
 **Decision:** there is no sign-in. The list can be grouped by person or by certification.
 
-**Trade-off:** anyone who can reach the page can see everything, including personal details. Keeping it on an internal network or VPN is proposed for that reason.
+**Trade-off:** anyone who can reach the page can see, edit and remove everything, including personal details. Keeping it on an internal network or VPN is proposed for that reason.
 
 ### 9. One server and one database (built with SQLite, PostgreSQL proposed)
 

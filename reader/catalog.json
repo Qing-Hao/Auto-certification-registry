@@ -17,5 +17,6 @@
  {"name": "Claude Certified Developer – Foundations", "provider": "Anthropic", "category": "Data & AI", "about": "For developers who build applications with Claude."},
  {"name": "AWS Certified Solutions Architect – Associate", "provider": "Amazon Web Services", "category": "Cloud", "about": "Shows that someone can design reliable, secure and cost-aware systems on AWS."},
  {"name": "Microsoft Certified: Azure Administrator Associate", "provider": "Microsoft", "codes": ["AZ-104"], "category": "Cloud", "about": "Covers the day-to-day running of Azure: user access, storage, virtual machines, networks and monitoring."},
- {"name": "Certified Kubernetes Administrator", "provider": "Cloud Native Computing Foundation", "codes": ["CKA"], "category": "Cloud", "about": "A hands-on exam proving someone can set up, run and fix Kubernetes."}
+ {"name": "Certified Kubernetes Administrator", "provider": "Cloud Native Computing Foundation", "codes": ["CKA"], "category": "Cloud", "about": "A hands-on exam proving someone can set up, run and fix Kubernetes."},
+ {"name": "Neo4j Certified Professional", "provider": "Neo4j", "category": "Data & AI", "about": "Shows that someone can model data as a graph and query it with Cypher in a Neo4j database."}
 ]
